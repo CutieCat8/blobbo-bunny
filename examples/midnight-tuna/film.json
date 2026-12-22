@@ -1,0 +1,337 @@
+{
+ "title": "The Midnight Tuna",
+ "lang": "en",
+ "size": [
+  1080,
+  1920
+ ],
+ "look": {
+  "style": "noir"
+ },
+ "voice": {
+  "provider": "kokoro",
+  "voice_id": "bm_george"
+ },
+ "music": {
+  "mood": "mystery",
+  "gain": 2
+ },
+ "captions": {
+  "max": 20,
+  "y": 80
+ },
+ "cast": [
+  {
+   "id": "cat",
+   "species": "cat",
+   "skin": "#b9b2c4",
+   "body": "#6f6a80",
+   "accent": "#ffffff",
+   "hat": "cap",
+   "voice": {
+    "voice_id": "am_onyx",
+    "tempo": 1.04
+   }
+  },
+  {
+   "id": "mouse",
+   "species": "rabbit",
+   "skin": "#d9d3e2",
+   "body": "#8a8399",
+   "accent": "#ffffff",
+   "size": 0.72,
+   "voice": {
+    "voice_id": "am_puck",
+    "character": "tiny"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "alley",
+   "set": "street",
+   "weather": [
+    {
+     "kind": "rain",
+     "wind": 0.4
+    }
+   ],
+   "lines": [
+    {
+     "text": "At midnight, someone stole the last can of tuna."
+    },
+    {
+     "who": "cat",
+     "text": "I had one suspect. And no breakfast.",
+     "gap": 0.25
+    }
+   ],
+   "actors": [
+    {
+     "id": "cat",
+     "at": [
+      -0.35,
+      0
+     ],
+     "face": 25,
+     "mood": "smug",
+     "do": [
+      {
+       "act": "walk",
+       "to": [
+        -0.1,
+        0.7
+       ],
+       "dur": 2.6,
+       "at": 0.2
+      },
+      {
+       "act": "turn",
+       "by": 12,
+       "at": "line:2-0.3"
+      },
+      {
+       "act": "cross",
+       "at": "line:2+0.3",
+       "dur": 2.4
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "can",
+     "id": "can",
+     "at": [
+      0.95,
+      1.25
+     ],
+     "scale": 1.2
+    },
+    {
+     "kind": "lamp",
+     "at": [
+      1.7,
+      -1.4
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "shot": "wide",
+     "on": "cat",
+     "angle": 14,
+     "move": "crane",
+     "amount": 0.35
+    },
+    {
+     "at": "word:stole",
+     "shot": "insert",
+     "on": "can",
+     "dist": 2.6,
+     "height": 0.5,
+     "angle": -20
+    },
+    {
+     "at": "line:2-0.1",
+     "shot": "close",
+     "on": "cat",
+     "angle": -14
+    },
+    {
+     "at": "word:breakfast-0.25",
+     "shot": "extreme",
+     "on": "cat",
+     "angle": 10,
+     "move": "crash",
+     "amount": 0.4
+    }
+   ],
+   "fx": [
+    {
+     "kind": "lightning",
+     "at": 0.55
+    },
+    {
+     "kind": "lightning",
+     "at": "word:suspect"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "thunder",
+     "at": 0.6,
+     "gain": -5
+    },
+    {
+     "name": "rain",
+     "at": 0,
+     "gain": -15
+    },
+    {
+     "name": "rain",
+     "at": 4.4,
+     "gain": -15
+    },
+    {
+     "name": "stinger",
+     "at": "word:breakfast",
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "room",
+   "set": "office",
+   "light": {
+    "use": "noir",
+    "from": 60
+   },
+   "lamps": [
+    {
+     "kind": "spot",
+     "at": [
+      0.6,
+      5,
+      1.6
+     ],
+     "on": "mouse",
+     "angle": 15,
+     "power": 1.3
+    }
+   ],
+   "lines": [
+    {
+     "who": "cat",
+     "text": "Where were you at midnight?"
+    },
+    {
+     "who": "mouse",
+     "text": "Asleep! I swear! I do not even like tuna!",
+     "gap": 0.2
+    },
+    {
+     "who": "cat",
+     "text": "Then why is there a tail in your mouth?",
+     "gap": 0.35
+    }
+   ],
+   "actors": [
+    {
+     "id": "cat",
+     "at": [
+      -0.72,
+      0.35
+     ],
+     "face": 48,
+     "mood": "angry",
+     "do": [
+      {
+       "act": "point",
+       "what": "mouse",
+       "at": 0.3,
+       "dur": 1.3
+      },
+      {
+       "act": "hips",
+       "at": "line:3",
+       "dur": 2.2
+      }
+     ]
+    },
+    {
+     "id": "mouse",
+     "at": [
+      0.68,
+      0.1
+     ],
+     "face": -28,
+     "mood": "shock",
+     "do": [
+      {
+       "act": "tremble",
+       "at": 0.4,
+       "dur": 3.6
+      },
+      {
+       "act": "mood",
+       "mood": "worried",
+       "at": "line:3+0.8"
+      },
+      {
+       "act": "shrug",
+       "at": "end-0.7"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "fish",
+     "id": "fish",
+     "at": [
+      0.5,
+      0.62,
+      0.66
+     ],
+     "scale": 0.3,
+     "face": 205,
+     "do": [
+      {
+       "act": "show",
+       "at": "line:3-0.2"
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "shot": "two",
+     "on": "cat",
+     "with": "mouse",
+     "angle": 4
+    },
+    {
+     "at": "line:2-0.1",
+     "shot": "close",
+     "on": "mouse",
+     "angle": -18,
+     "move": "handheld"
+    },
+    {
+     "at": "line:3-0.1",
+     "shot": "medium",
+     "on": "mouse",
+     "angle": -30
+    },
+    {
+     "at": "word:tail-0.1",
+     "shot": "close",
+     "on": "mouse",
+     "angle": -24
+    }
+   ],
+   "sfx": [
+    {
+     "name": "clock",
+     "at": 0,
+     "gain": -16
+    },
+    {
+     "name": "slap",
+     "at": 0.4,
+     "gain": -8
+    },
+    {
+     "name": "dundun",
+     "at": "word:tail",
+     "gain": -5
+    },
+    {
+     "name": "squeak",
+     "at": "end-0.6"
+    }
+   ]
+  }
+ ]
+}

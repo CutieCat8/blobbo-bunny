@@ -1,0 +1,21 @@
+# Changes
+
+## 1.0
+- 16 looks: soft, clay, real, ceramic, lowpoly, paper, flat, ink, comic, sketch, paint, noir, neon, pixel, blueprint, retro.
+- Light rig with 20 moods that can change on a word, spotlights with beams, lamps, haze, light shafts, lightning.
+- Camera: 22 shots, 18 moves, whip and snap arrivals, flight paths, lens length, rack focus, two-shots.
+- Physics (Rapier): falling, stacking, dominoes, ropes, breaking, explosions that throw things. Impacts make their own sound.
+- 20 new places, about 90 new props, 11 kinds of weather, 13 more effects.
+- 14 animal, robot and alien characters; hands with fingers; about 55 new acts, picking up and throwing.
+- 28 flat graphics: charts, bar race, maps, code, terminal, chat, quiz, timer and more. Videos inside scenes.
+- Voices: 12 characters from one Thai voice; Kokoro (English, Chinese) and Piper (about 35 languages).
+- 147 sounds, 15 kinds of music.
+- `audit`, `looks`, `cover`, `voices`, `gen`, `remake`, `title`, `trim`, `chapters`, `shorts`, `retention`, `outliers`; a far better `analyze`.
+- Rendering carries on after a stop, falls back when a graphics card does not work, and can add motion blur.
+- Tests on Linux, macOS and Windows.
+
+## 0.2
+- Soft 3D look, a Thai voice that may be used commercially, `listen`.
+
+## 0.1
+- First version.

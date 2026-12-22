@@ -1,49 +1,84 @@
+<div align="center">
+
 # blobbo-bunny 🐰
 
-**One idea in, one finished cartoon short out.** A Claude skill that writes the story, speaks it, lip-syncs it, animates it, adds the sound and renders the mp4. Thai first, any language welcome.
+**One idea in, one finished animated film out.**
+
+A Claude skill that writes the story, speaks it, lip-syncs it, lights it, films it, drops real physics on it, adds the sound and renders the mp4. On your own computer, with no video-generation bill.
+
+[![test](https://github.com/CutieCat8/blobbo-bunny/actions/workflows/test.yml/badge.svg)](https://github.com/CutieCat8/blobbo-bunny/actions/workflows/test.yml) [![licence](https://img.shields.io/badge/licence-MIT-4fc38a)](LICENSE) ![systems](https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-tested-5b9bf0)
 
 [ภาษาไทย](README_th.md)
 
-![Pictures from the demo](docs/demo.jpg)
+<img src="docs/demo.webp" width="100%" alt="Moments from the four example films">
 
-- **One file per film.** Sets, cast, lines, acting, camera and sound all live in `film.json`. No new code per video.
-- **Soft 3D by default.** Rounded clay characters, studio light, pastel sets. One line switches the film to an inked cartoon look.
-- **Real lip-sync.** Mouths follow the loudness and vowels of the actual voice, in Thai and Latin scripts.
-- **Everything is tied to words.** Write `"at": "word:boom"`; change the voice and the explosion still lands.
-- **Free to run.** A local Thai voice you may use commercially (Paradee), 48 synthesised sound effects and 5 music moods. ElevenLabs is optional.
-- **Pronunciation check.** `bb.py listen` transcribes the Thai voice-over and flags lines that were read wrongly.
-- **10 story shapes**, a hook checker, SRT captions, a transcript, and a check for black, frozen or silent video.
-
-## Install
-You need Node 20+, Python 3.10+ and ffmpeg.
+</div>
 
 ```bash
-git clone https://github.com/CutieCat8/blobbo-bunny ~/.claude/skills/blobbo-bunny
-cd ~/.claude/skills/blobbo-bunny
-python3 -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-npm install --prefix engine
-python tools/bb.py doctor
+curl -fsSL https://raw.githubusercontent.com/CutieCat8/blobbo-bunny/main/install.sh | bash
 ```
-Then tell Claude: *"Make a 20-second short about why cats sit in boxes."*
+Then tell Claude Code: *"Make a 20-second short about why cats sit in boxes."*
+
+## Same film, sixteen looks
+One word in `film.json` changes everything: materials, light, outlines, lens and print.
+
+<img src="docs/looks.jpg" width="100%" alt="One scene in all sixteen looks">
+
+## What you get
+
+| | |
+|---|---|
+| **Story** | 15 story shapes, 12 ways to open, a hook checker for Thai and English |
+| **Voice** | Thai with 12 characters from one free voice, English, Chinese, and about 35 more languages. Your own recordings or ElevenLabs if you prefer |
+| **Ears** | A speech recogniser listens to every line and tells you which words came out wrong |
+| **Cast** | People and 14 animals, robots and aliens, lip-synced to the real voice, with fingers that point, count and hold things |
+| **World** | 26 places, 115 props, 20 light moods that can change on a word, 11 kinds of weather |
+| **Camera** | 22 shots, 18 moves, whip pans, dolly zoom, flight paths, rack focus |
+| **Physics** | Things fall, stack, swing, break and explode, the same way every time, and make their own noise |
+| **Graphics** | 28 kinds: charts, bar races, maps, code, chats, quizzes, counters |
+| **Sound** | 147 effects and 15 kinds of music, all synthesised, nothing to license |
+| **Check** | Finds faces out of frame, captions on mouths and dull cuts before you render |
+| **Channel** | Titles, covers, chapters, Shorts, retention, and a tool that takes other clips apart |
+
+<img src="docs/places.jpg" width="100%" alt="Places"> <img src="docs/props.jpg" width="100%" alt="Props">
+
+## It is one readable file
+```json
+{ "look": {"style": "clay"},
+  "cast": [{"id": "bun", "species": "rabbit", "voice": {"character": "girl"}}],
+  "scenes": [{
+    "set": "street", "light": ["day", {"use": "storm", "at": "word:boom", "glide": 1}],
+    "lines":  [{"who": "bun", "text": "I only touched it a little. Boom."}],
+    "actors": [{"id": "bun", "do": [{"act": "point", "what": "ball", "at": 0.3}]}],
+    "props":  [{"kind": "ball", "id": "ball", "at": [1, 3], "body": {"push": [0, 1, -8], "mass": 20}}],
+    "piles":  [{"kind": "crate", "shape": "pyramid", "count": 15, "at": [0, -2]}],
+    "camera": [{"shot": "medium", "on": "bun"}, {"shot": "low", "on": "ball", "at": "word:boom-0.2", "ease": "whip"}] }] }
+```
+Everything is tied to words. Change the voice and the explosion still lands on "boom".
+
+## Install
+Needs Node 20+, Python 3.10+ and ffmpeg. The one-line installer above works on Linux, WSL and macOS. Windows without WSL: clone, then `powershell -ExecutionPolicy Bypass -File install.ps1`.
+
+As a Claude Code plugin: `/plugin install blobbo-bunny --marketplace CutieCat8/blobbo-bunny`, then ask Claude to run its `install.sh`.
 
 ## Without Claude
 ```bash
-python tools/bb.py new my-film          # copies the demo film
-python tools/bb.py build my-film        # voice, timing, lip-sync, sound
-python tools/bb.py stills my-film       # contact sheet, look before you render
+cd ~/.claude/skills/blobbo-bunny && . .venv/bin/activate
+python tools/bb.py new my-film --story domino-bunny
+python tools/bb.py build my-film      # voice, timing, physics, sound
+python tools/bb.py audit my-film      # what would a viewer trip over?
+python tools/bb.py looks my-film      # choose a look
 python tools/bb.py render my-film --draft
 ```
-The free local voice speaks Thai. For other languages use VoxCPM2, ElevenLabs or your own recording: see `references/voice.md`. `listen` and `transcribe` need `pip install sherpa-onnx`.
+`python tools/bb.py --help` lists all 25 commands. The guides are in [`references/`](references).
 
-## Status: 0.2
-Tested on Linux with Node 22 and Python 3.13. Known limits:
-- VoxCPM2 has not been run in this pipeline yet, and ElevenLabs has only been tested against a stand-in server. Reports welcome.
-- The free Thai voice is one speaker; a cast is made by shifting its pitch.
-- Windows and macOS are untested.
-- Rendering wants a graphics card. On two CPU cores without one, a draft frame takes seconds.
+## Honest limits
+- **Drawing is slow without a graphics card.** On two processor cores: about 1.5 to 2 seconds a frame with `--fast` at 720p, 6 seconds at full quality 1080p. A stopped render carries on where it was.
+- The free Thai voice is one speaker. The characters are made by changing her melody and throat, not by other people.
+- Speech recognition says the words are right. It cannot say whether a voice sounds natural: listen before you publish.
+- `gen` (outside picture and video models) and ElevenLabs were tested against stand-in servers, VoxCPM2 not at all. Reports welcome.
 - Word times are estimates unless the voice is ElevenLabs.
-- No video files inside a scene, no hand poses, no walking up stairs.
+- What this covers of the projects that inspired it, and what it does not: [coverage](references/coverage.md).
 
 ## Licence
-MIT. Parts come from [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) (MIT). Remotion has its own licence and is paid for larger companies. Details in [CREDITS.md](CREDITS.md).
+MIT. Remotion, which does the rendering, has its own licence and is paid for larger companies. Everything borrowed is listed in [CREDITS.md](CREDITS.md). Want to add a prop, a place or a look? [CONTRIBUTING.md](CONTRIBUTING.md) starts with things that take a few lines.

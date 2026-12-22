@@ -20,7 +20,7 @@ export const MOODS: Record<string, Mood> = {
   fog: { top: "#cfd6dc", low: "#dfe4e7", sun: "#ffffff", sunI: 0.8, amb: "#eef3f7", ambI: 0.9, env: 0.85, fill: 0.5, az: 20, el: 60, fog: ["#dce2e6", 3.5, 24] },
   space: { top: "#231f5c", low: "#6a58b8", sun: "#fff4e4", sunI: 2.5, amb: "#c7bcff", ambI: 0.5, env: 0.78, fill: 0.75, az: 35, el: 50, stars: 1 },
   studio: { top: "#ffffff", low: "#ffffff", sun: "#fff3e4", sunI: 2.3, amb: "#ffffff", ambI: 0.6, env: 0.9, fill: 0.7, az: 35, el: 55 },
-  noir: { top: "#15161a", low: "#3a3c42", sun: "#ffffff", sunI: 4.2, amb: "#8c93a3", ambI: 0.12, env: 0.16, fill: 0.08, az: 82, el: 34, rim: ["#ffffff", 1.4], fog: ["#1c1e24", 7, 40], dim: 0.16, shaft: 0.5 },
+  noir: { top: "#15161a", low: "#3a3c42", sun: "#ffffff", sunI: 4.2, amb: "#8c93a3", ambI: 0.22, env: 0.24, fill: 0.24, az: 82, el: 34, rim: ["#ffffff", 1.4], fog: ["#1c1e24", 7, 40], dim: 0.16, shaft: 0.5 },
   spotlight: { top: "#14121f", low: "#241f38", sun: "#fff1d6", sunI: 0.25, amb: "#6f6aa8", ambI: 0.22, env: 0.2, fill: 0.18, az: 20, el: 60, rim: ["#8f9bff", 0.9], fog: ["#17142a", 9, 40], dim: 0.13 },
   candle: { top: "#1a1020", low: "#3a1f22", sun: "#ff9d4a", sunI: 1.6, amb: "#7a4a52", ambI: 0.28, env: 0.2, fill: 0.25, az: 15, el: 8, rim: ["#5a6cff", 0.5], fog: ["#1f1218", 6, 30], dim: 0.3, bounce: "#ff8a3a" },
   neon: { top: "#0a0620", low: "#2a0f4a", sun: "#ff4fd8", sunI: 1.9, amb: "#3a48d8", ambI: 0.5, env: 0.4, fill: 0.3, az: -75, el: 24, rim: ["#29e7ff", 3], fog: ["#150a33", 9, 60], dim: 0.16, bounce: "#29e7ff" },

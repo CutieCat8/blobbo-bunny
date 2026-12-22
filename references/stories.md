@@ -14,6 +14,11 @@ Pick by what the topic *is*, not by habit. Shares are of the whole length, so th
 | a product, app or shop | 8 Rescue |
 | a true event with a twist | 9 Case file |
 | how to do something | 10 Wrong, wrong, right |
+| one small act that turns into a machine | 11 Chain |
+| someone poor or small outplays someone big | 12 Long con |
+| do this odd thing, get that result | 13 Odd recipe |
+| a ranking, a number, a trend | 14 Countdown |
+| two people talking | 15 Sketch |
 
 **1 Snowball.** Daft act + consequence (15%) → first result, small and funny (20%) → bigger (20%) → far too big (25%) → where they ended up, calmly (20%). *Each step must be caused by the last one.*
 
@@ -34,6 +39,34 @@ Pick by what the topic *is*, not by habit. Shares are of the whole length, so th
 **9 Case file.** Result first (15%) → who, where, when (15%) → the step that seemed fine (20%) → the mistake nobody saw (20%) → what happened (15%) → what changed because of it (15%). *Two sources for the facts. Leave private people unnamed.*
 
 **10 Wrong, wrong, right.** The finished result (10%) → wrong way 1, funny failure (20%) → wrong way 2, worse (20%) → the right way in two steps (35%) → the hero shows off too soon (15%).
+
+**11 Chain.** One cheap act and what it gives you (10%) → the first thing that breaks (12%) → a fix with one hard number (13%) → the fix causes the next problem, twice, faster (35%) → the fixes start feeding each other (15%) → back to the first act, now worth something else (15%). *Physics suits this: let one object really knock over the next.*
+
+**12 Long con.** Somebody with almost nothing asks for something absurd (10%) → does the same strange thing three times (30%) → a bigger player joins to exploit them (25%) → what they wanted all along (20%) → who they really were (15%).
+
+**13 Odd recipe.** The odd act and the big result (15%) → do it, in three steps (25%) → the part that sounds wrong (25%) → why it works, with the real word once (25%) → a twist on the first line (10%).
+
+**14 Countdown.** The question and the clock (10%) → place 5 and 4, quick (20%) → 3, with a surprise about a number (20%) → 2, everyone thinks it is first (20%) → 1, and why (30%). *Use `race`, `bars` or `quiz` for the numbers, and characters for the reactions.*
+
+**15 Sketch.** Two wants in one line each (20%) → misunderstanding (25%) → each explains it worse (30%) → a third thing makes both wrong (25%). *Cut to whoever is listening on the joke, not to whoever is talking.*
+
+## Openings
+Write three from different rows, then keep the shortest one that makes someone ask "wait, why?".
+
+| Opening | Pattern | Dies when |
+|---|---|---|
+| Odd act | [person] did [strange exact thing], and [cost] | the cost is vague |
+| It can't be | [thing] is banned in [place], and it is everywhere | nobody can picture it |
+| Wrong size | a [tiny thing] stopped a [huge thing] | the sizes are not in the picture |
+| Number first | [exact number] [things] vanished in [short time] | the number is round and unsourced |
+| Bad advice | everyone says [rule]. [person] did the opposite for [time] | there is no proof in 15 s |
+| Your mistake | you do [ordinary act] every day. It is backwards | the viewer cannot check it at once |
+| Last page | [the ending], and it started with [small thing] | the ending explains itself |
+| Missing piece | [object] has a hole here. Nobody asks why | the hole is not on screen |
+| Clock | in [seconds], [thing] will [happen] | it does not happen on time |
+| Two doors | one of these is [fake/deadly/worth millions] | the answer is obvious |
+| Overheard | "[one line of dialogue that makes no sense yet]" | the line needs context |
+| Rule | in this [place] you must never [ordinary act] | the rule has no price |
 
 ## Any shape needs
 - a turn between 50% and 75%

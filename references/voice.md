@@ -4,12 +4,17 @@ Set in `film.json`: `"voice": {"provider": "...", "tempo": 1.1}`. A cast member 
 
 | Provider | Cost | Use | Notes |
 |---|---|---|---|
-| `paradee` | free, any CPU | **default**, commercial allowed | Thai. PyThaiTTS (Apache-2.0), offline. One female voice; make a cast with `pitch` |
+| `paradee` | free, any CPU | **default**, commercial allowed | Thai. PyThaiTTS (Apache-2.0), offline. One female voice; make a cast with `character` |
+| `kokoro` | free, any CPU | commercial allowed (Apache-2.0) | English: 28 voices, US `af_`/`am_`, UK `bf_`/`bm_`. Chinese: 8, `zf_`/`zm_`. `voice_id`, 130 MB once |
+| `piper` | free, any CPU | licence differs per voice, printed at first use | About 35 languages. `voice_id` such as `es_ES-davefx-medium`, `fr_FR-siwis-medium`, `de_DE-thorsten-medium`, `it_IT-paola-medium`, `pt_BR-faber-medium`, `id_ID-news_tts-medium`, `vi_VN-vais1000-medium`; the full list is at https://rhasspy.github.io/piper-samples/ |
 | `voxcpm` | free, on this computer | final, commercial allowed | VoxCPM2, 30 languages including Thai. `pip install voxcpm`. Wants an NVIDIA card with about 8 GB, or Apple silicon |
 | `elevenlabs` | paid | final | Keys in the project's `.env`. Returns exact letter times, so captions and mouths fit best |
 | `file` | free | final | The person records. `BB voice <folder>` lists the file names |
 | `mms` | free, any CPU | avoid | Thai. Mispronounces about three times as much as `paradee`, and CC-BY-NC: no monetised use |
 | `silent` | free | timing drafts | Any language, no sound |
+
+**Characters: one voice, many people.** `"voice": {"character": "uncle"}` on a cast member. The melody and the size of the throat change separately, so it sounds like another person rather than a slowed tape. Works on every provider.
+woman, aunt, grandma, girl, boy, teen, man, uncle, grandpa, giant, tiny, robot. `BB voices say "..."` writes a sample of each.
 
 **Options**
 - `style`: how to say it, in English: `"dry, tired middle-aged man"`. Used by `voxcpm`, and by `elevenlabs` when `"tags": true` with a model that reads tags. A line's `emotion` is added to it.

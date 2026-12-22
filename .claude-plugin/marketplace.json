@@ -1,0 +1,5 @@
+{
+  "name": "blobbo-bunny",
+  "owner": { "name": "CutieCat8", "url": "https://github.com/CutieCat8" },
+  "plugins": [{ "name": "blobbo-bunny", "source": "./", "description": "One idea in, one finished animated film out.", "skills": ["./"] }]
+}

@@ -1,0 +1,413 @@
+{
+ "title": "ปุ่มที่ห้ามกด",
+ "lang": "th",
+ "size": [
+  1080,
+  1920
+ ],
+ "look": {
+  "style": "clay"
+ },
+ "voice": {
+  "provider": "paradee",
+  "tempo": 1.08
+ },
+ "music": {
+  "mood": "circus",
+  "gain": 0
+ },
+ "cast": [
+  {
+   "id": "bun",
+   "species": "rabbit",
+   "skin": "#fff3ea",
+   "body": "#7fb8f0",
+   "accent": "#ffd0dc",
+   "voice": {
+    "character": "girl"
+   }
+  },
+  {
+   "id": "bear",
+   "species": "bear",
+   "skin": "#c08a5c",
+   "body": "#ff8f7a",
+   "accent": "#fff0dc",
+   "size": 1.08,
+   "voice": {
+    "character": "uncle"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "warn",
+   "set": "room",
+   "color": "#cfe6d8",
+   "lines": [
+    {
+     "who": "bear",
+     "text": "ห้ามแตะลูกบอลลูกนี้ เด็ดขาด"
+    },
+    {
+     "who": "bun",
+     "text": "แตะนิดเดียวเอง",
+     "gap": 0.15
+    }
+   ],
+   "actors": [
+    {
+     "id": "bear",
+     "at": [
+      -0.72,
+      0
+     ],
+     "face": 32,
+     "mood": "angry",
+     "do": [
+      {
+       "act": "stop",
+       "at": 0.1,
+       "dur": 1
+      },
+      {
+       "act": "point",
+       "what": "ball",
+       "at": 1.1,
+       "dur": 1.2
+      }
+     ]
+    },
+    {
+     "id": "bun",
+     "at": [
+      0.72,
+      0.25
+     ],
+     "face": -38,
+     "mood": "smug",
+     "do": [
+      {
+       "act": "point",
+       "what": "ball",
+       "at": "line:2+0.2",
+       "dur": 1.4
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "ball",
+     "id": "ball",
+     "at": [
+      0,
+      0.05,
+      0.75
+     ],
+     "scale": 0.8
+    }
+   ],
+   "camera": [
+    {
+     "shot": "two",
+     "on": "bear",
+     "with": "bun",
+     "height": 1.1
+    },
+    {
+     "at": "line:2-0.1",
+     "shot": "close",
+     "on": "bun",
+     "angle": -14
+    },
+    {
+     "at": "word:เดียว",
+     "shot": "insert",
+     "on": "ball",
+     "dist": 2.4,
+     "height": 0.5,
+     "move": "crash",
+     "amount": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "name": "boing",
+     "at": "end-0.35"
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "set": "studio",
+   "color": "#ffd9b8",
+   "dur": 4.4,
+   "lead": 0.1,
+   "lines": [],
+   "piles": [
+    {
+     "id": "d",
+     "kind": "domino",
+     "shape": "line",
+     "count": 17,
+     "at": [
+      1.25,
+      2.3
+     ],
+     "curve": 170,
+     "face": -160,
+     "gap": 0.4,
+     "colors": [
+      "#ff7a6b",
+      "#5b9bf0",
+      "#4fc38a",
+      "#ffc24a",
+      "#b58cf0"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "ball",
+     "id": "ball",
+     "at": [
+      1.75,
+      0.32,
+      3.5
+     ],
+     "scale": 0.8,
+     "body": {
+      "push": [
+       -1.4,
+       0,
+       -4
+      ],
+      "mass": 16
+     }
+    }
+   ],
+   "camera": [
+    {
+     "shot": "wide",
+     "on": [
+      0.3,
+      0.4,
+      0.4
+     ],
+     "dist": 7.4,
+     "height": 2.4,
+     "angle": 18,
+     "move": "push"
+    },
+    {
+     "at": 1.5,
+     "shot": "low",
+     "on": [
+      -0.2,
+      0.5,
+      0
+     ],
+     "dist": 5.4,
+     "height": 1.3,
+     "angle": -34,
+     "move": "orbit"
+    },
+    {
+     "at": 3.1,
+     "shot": "wide",
+     "on": [
+      -0.4,
+      0.5,
+      -0.4
+     ],
+     "dist": 7.6,
+     "height": 3.6,
+     "angle": -20
+    }
+   ]
+  },
+  {
+   "id": "tower",
+   "set": "street",
+   "dur": 3.3,
+   "piles": [
+    {
+     "id": "t",
+     "kind": "crate",
+     "shape": "pyramid",
+     "count": 15,
+     "at": [
+      0,
+      -1.4
+     ],
+     "scale": 0.55
+    }
+   ],
+   "props": [
+    {
+     "kind": "bus",
+     "id": "bus",
+     "at": [
+      -0.1,
+      6.5
+     ],
+     "face": 180,
+     "body": "kinematic",
+     "do": [
+      {
+       "act": "move",
+       "at": 0.15,
+       "to": [
+        -0.1,
+        -5
+       ],
+       "dur": 2.2
+      }
+     ]
+    }
+   ],
+   "actors": [],
+   "camera": [
+    {
+     "shot": "wide",
+     "on": [
+      0,
+      1.1,
+      -1.4
+     ],
+     "dist": 8.6,
+     "angle": 36,
+     "height": 1.2,
+     "move": "handheld"
+    },
+    {
+     "at": 1.75,
+     "shot": "low",
+     "on": [
+      0,
+      1,
+      -2
+     ],
+     "dist": 6,
+     "angle": -32,
+     "height": 0.4
+    }
+   ],
+   "sfx": [
+    {
+     "name": "honk",
+     "at": 0.2
+    },
+    {
+     "name": "engine",
+     "at": 0.1,
+     "gain": -8
+    },
+    {
+     "name": "crash",
+     "at": 1.35,
+     "gain": -3
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "set": "studio",
+   "color": "#ffd9b8",
+   "lines": [
+    {
+     "who": "bear",
+     "text": "นี่แหละ เหตุผล"
+    },
+    {
+     "who": "bun",
+     "text": "ขออีกรอบได้ไหม",
+     "gap": 0.3
+    }
+   ],
+   "actors": [
+    {
+     "id": "bear",
+     "at": [
+      -0.66,
+      0
+     ],
+     "face": 22,
+     "mood": "sad",
+     "do": [
+      {
+       "act": "facepalm",
+       "at": 0.4,
+       "dur": 1.6
+      }
+     ]
+    },
+    {
+     "id": "bun",
+     "at": [
+      0.66,
+      0.2
+     ],
+     "face": -16,
+     "mood": "happy",
+     "do": [
+      {
+       "act": "jump",
+       "at": "line:2"
+      },
+      {
+       "act": "cheer",
+       "at": "line:2+0.4",
+       "dur": 1.6
+      }
+     ]
+    }
+   ],
+   "piles": [
+    {
+     "kind": "brick",
+     "shape": "rain",
+     "count": 14,
+     "at": [
+      0,
+      -0.9
+     ],
+     "radius": 1.3,
+     "gap": 0.25,
+     "scale": 0.8,
+     "colors": [
+      "#ff7a6b",
+      "#5b9bf0",
+      "#4fc38a"
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "shot": "two",
+     "on": "bear",
+     "with": "bun"
+    },
+    {
+     "at": "line:2-0.1",
+     "shot": "close",
+     "on": "bun",
+     "angle": 14
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sad_trombone",
+     "at": 0.2,
+     "gain": -8
+    },
+    {
+     "name": "tada",
+     "at": "end-0.7",
+     "gain": -6
+    }
+   ]
+  }
+ ]
+}

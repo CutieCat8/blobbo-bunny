@@ -6,3 +6,4 @@ pythaitts>=1.0
 pyworld>=0.3.4
 sherpa-onnx>=1.12,<2
 setuptools<81        # pyworld still imports pkg_resources
+opencv-python-headless>=4.8

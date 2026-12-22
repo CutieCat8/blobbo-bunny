@@ -1,0 +1,586 @@
+{
+ "title": "ทำไมฟ้าถึงเป็นสีฟ้า",
+ "lang": "th",
+ "size": [
+  1080,
+  1920
+ ],
+ "look": {
+  "style": "soft"
+ },
+ "voice": {
+  "provider": "paradee",
+  "tempo": 1.1
+ },
+ "music": {
+  "mood": "lofi",
+  "gain": 1
+ },
+ "captions": {
+  "y": 76
+ },
+ "cast": [
+  {
+   "id": "bun",
+   "species": "rabbit",
+   "skin": "#fff3ea",
+   "body": "#ffb454",
+   "accent": "#ffd0dc",
+   "voice": {
+    "character": "girl"
+   }
+  },
+  {
+   "id": "kob",
+   "species": "frog",
+   "skin": "#8fd48a",
+   "body": "#6aa1ee",
+   "accent": "#f2ffe0",
+   "size": 0.86,
+   "voice": {
+    "character": "boy"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "ask",
+   "set": "field",
+   "time": "day",
+   "lines": [
+    {
+     "who": "kob",
+     "text": "แสงแดดเป็นสีขาว แล้วทำไมฟ้าเป็นสีฟ้า"
+    },
+    {
+     "who": "bun",
+     "text": "เพราะแสงสีขาว มีทุกสีซ่อนอยู่",
+     "gap": 0.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "kob",
+     "at": [
+      -0.62,
+      0.2
+     ],
+     "face": 18,
+     "do": [
+      {
+       "act": "look",
+       "by": -30,
+       "at": 0.2
+      },
+      {
+       "act": "think",
+       "at": "word:ทำไม"
+      }
+     ]
+    },
+    {
+     "id": "bun",
+     "at": [
+      0.62,
+      0.35
+     ],
+     "face": -22,
+     "mood": "happy",
+     "do": [
+      {
+       "act": "count",
+       "at": "line:2+0.4",
+       "dur": 1.8
+      }
+     ]
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "ทำไมฟ้า\nเป็นสีฟ้า?",
+     "at": 0.1,
+     "until": "line:2-0.1",
+     "y": 17
+    }
+   ],
+   "camera": [
+    {
+     "shot": "full",
+     "on": "kob",
+     "with": "bun",
+     "move": "push"
+    },
+    {
+     "at": "line:2-0.05",
+     "shot": "medium",
+     "on": "bun",
+     "angle": -16
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "at": 0.12
+    },
+    {
+     "name": "sparkle",
+     "at": "word:ซ่อน",
+     "gain": -6
+    }
+   ]
+  },
+  {
+   "id": "air",
+   "set": "clouds",
+   "time": "day",
+   "color": "#dff1ff",
+   "lines": [
+    {
+     "text": "พอแสงวิ่งชนอากาศ สีฟ้าจะกระเด็นไปทั่ว มากกว่าสีแดงหลายเท่า"
+    }
+   ],
+   "physics": {
+    "gravity": 0,
+    "sound": false
+   },
+   "props": [
+    {
+     "kind": "ball",
+     "id": "red",
+     "color": "#ff5a5a",
+     "at": [
+      -3,
+      1.5,
+      0.2
+     ],
+     "scale": 0.55,
+     "do": [
+      {
+       "act": "move",
+       "to": [
+        4,
+        1.5,
+        0.2
+       ],
+       "dur": 2.4,
+       "at": 0.5
+      }
+     ]
+    },
+    {
+     "kind": "ball",
+     "id": "blue0",
+     "color": "#4f9bff",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "scale": 0.42,
+     "do": [
+      {
+       "act": "show",
+       "at": "word:สีฟ้า+0.00"
+      },
+      {
+       "act": "move",
+       "to": [
+        1.0,
+        1.6,
+        0.0
+       ],
+       "dur": 1.1,
+       "at": "word:สีฟ้า+0.00"
+      }
+     ]
+    },
+    {
+     "kind": "ball",
+     "id": "blue1",
+     "color": "#4f9bff",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "scale": 0.42,
+     "do": [
+      {
+       "act": "show",
+       "at": "word:สีฟ้า+0.02"
+      },
+      {
+       "act": "move",
+       "to": [
+        0.7956607593864504,
+        2.579158637034354,
+        0.6042465566542116
+       ],
+       "dur": 1.1,
+       "at": "word:สีฟ้า+0.03"
+      }
+     ]
+    },
+    {
+     "kind": "ball",
+     "id": "blue2",
+     "color": "#4f9bff",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "scale": 0.42,
+     "do": [
+      {
+       "act": "show",
+       "at": "word:สีฟ้า+0.04"
+      },
+      {
+       "act": "move",
+       "to": [
+        -0.3544352677212159,
+        2.817309538597744,
+        -0.6101030406895117
+       ],
+       "dur": 1.1,
+       "at": "word:สีฟ้า+0.06"
+      }
+     ]
+    },
+    {
+     "kind": "ball",
+     "id": "blue3",
+     "color": "#4f9bff",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "scale": 0.42,
+     "do": [
+      {
+       "act": "show",
+       "at": "word:สีฟ้า+0.06"
+      },
+      {
+       "act": "move",
+       "to": [
+        -0.9040721420170612,
+        2.1342248502922874,
+        0.01176973033904542
+       ],
+       "dur": 1.1,
+       "at": "word:สีฟ้า+0.09"
+      }
+     ]
+    },
+    {
+     "kind": "ball",
+     "id": "blue4",
+     "color": "#4f9bff",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "scale": 0.42,
+     "do": [
+      {
+       "act": "show",
+       "at": "word:สีฟ้า+0.08"
+      },
+      {
+       "act": "move",
+       "to": [
+        -1.147850772907708,
+        1.0468494458814344,
+        0.5982192356617962
+       ],
+       "dur": 1.1,
+       "at": "word:สีฟ้า+0.12"
+      }
+     ]
+    },
+    {
+     "kind": "ball",
+     "id": "blue5",
+     "color": "#4f9bff",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "scale": 0.42,
+     "do": [
+      {
+       "act": "show",
+       "at": "word:สีฟ้า+0.10"
+      },
+      {
+       "act": "move",
+       "to": [
+        -0.32884144711201635,
+        0.3780873529186288,
+        -0.615787031980169
+       ],
+       "dur": 1.1,
+       "at": "word:สีฟ้า+0.15"
+      }
+     ]
+    },
+    {
+     "kind": "ball",
+     "id": "blue6",
+     "color": "#4f9bff",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "scale": 0.42,
+     "do": [
+      {
+       "act": "show",
+       "at": "word:สีฟ้า+0.12"
+      },
+      {
+       "act": "move",
+       "to": [
+        0.6346928759426347,
+        0.6340443905550162,
+        0.023536133054796928
+       ],
+       "dur": 1.1,
+       "at": "word:สีฟ้า+0.18"
+      }
+     ]
+    },
+    {
+     "kind": "atom",
+     "id": "air",
+     "at": [
+      0,
+      0.55,
+      -0.1
+     ],
+     "scale": 1.1,
+     "do": [
+      {
+       "act": "wobble",
+       "at": "word:ชน"
+      }
+     ]
+    }
+   ],
+   "show": [
+    {
+     "kind": "callout",
+     "on": "air",
+     "text": "อากาศ",
+     "at": 0.3,
+     "until": "word:สีฟ้า"
+    },
+    {
+     "kind": "bars",
+     "at": "word:มาก",
+     "y": 21,
+     "text": "กระเด็นมากแค่ไหน",
+     "rows": [
+      {
+       "name": "สีฟ้า",
+       "value": 5.9,
+       "color": "#4f9bff"
+      },
+      {
+       "name": "สีแดง",
+       "value": 1,
+       "color": "#ff5a5a"
+      }
+     ],
+     "digits": 1,
+     "suffix": " เท่า"
+    }
+   ],
+   "camera": [
+    {
+     "shot": "wide",
+     "on": [
+      0,
+      1.5,
+      0
+     ],
+     "dist": 7.4,
+     "height": 0.3,
+     "angle": -8,
+     "move": "orbit"
+    },
+    {
+     "at": "word:มาก-0.1",
+     "shot": "wide",
+     "on": [
+      0,
+      2.1,
+      0
+     ],
+     "dist": 8.6,
+     "height": 0.2,
+     "angle": 10
+    }
+   ],
+   "fx": [
+    {
+     "kind": "sparkles",
+     "at": "word:ชน",
+     "on": [
+      0,
+      1.4,
+      0
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0.5,
+     "gain": -6
+    },
+    {
+     "name": "pop",
+     "at": "word:สีฟ้า"
+    },
+    {
+     "name": "bubbles",
+     "at": "word:กระเด็น",
+     "gain": -8
+    }
+   ]
+  },
+  {
+   "id": "see",
+   "set": "field",
+   "light": [
+    "day",
+    {
+     "use": "sunset",
+     "at": "word:เย็น-0.2",
+     "glide": 1.4
+    }
+   ],
+   "lines": [
+    {
+     "who": "bun",
+     "text": "เราเลยเห็นสีฟ้ามาจากทุกทาง"
+    },
+    {
+     "who": "bun",
+     "text": "ส่วนตอนเย็น แสงเดินทางไกลกว่า สีฟ้าหายไปหมด เหลือแต่สีส้ม",
+     "gap": 0.15
+    },
+    {
+     "who": "kob",
+     "text": "สรุปว่าฟ้าขี้เหงา ตอนเย็นเลยแดง",
+     "gap": 0.25
+    }
+   ],
+   "actors": [
+    {
+     "id": "bun",
+     "at": [
+      -0.6,
+      0.2
+     ],
+     "face": 14,
+     "mood": "happy",
+     "do": [
+      {
+       "act": "cheer",
+       "at": 0.2,
+       "dur": 1.5
+      },
+      {
+       "act": "point",
+       "at": "word:เย็น",
+       "dur": 1.6
+      }
+     ]
+    },
+    {
+     "id": "kob",
+     "at": [
+      0.62,
+      0.3
+     ],
+     "face": -14,
+     "do": [
+      {
+       "act": "look",
+       "by": 25,
+       "at": "word:เย็น"
+      },
+      {
+       "act": "shrug",
+       "at": "line:3+0.3"
+      },
+      {
+       "act": "mood",
+       "mood": "smug",
+       "at": "line:3"
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "shot": "low",
+     "on": "bun",
+     "angle": 14
+    },
+    {
+     "at": "line:2-0.1",
+     "shot": "wide",
+     "on": [
+      0,
+      1.9,
+      0
+     ],
+     "dist": 9,
+     "height": 0.4,
+     "angle": -8,
+     "move": "pull"
+    },
+    {
+     "at": "line:3-0.1",
+     "shot": "close",
+     "on": "kob",
+     "angle": -12
+    },
+    {
+     "at": "word:แดง-0.1",
+     "shot": "two",
+     "on": "bun",
+     "with": "kob",
+     "angle": 6
+    }
+   ],
+   "sfx": [
+    {
+     "name": "birds",
+     "at": 0,
+     "gain": -14
+    },
+    {
+     "name": "chime",
+     "at": "word:เย็น",
+     "gain": -7
+    },
+    {
+     "name": "rimshot",
+     "at": "end-0.45",
+     "gain": -5
+    }
+   ]
+  }
+ ]
+}

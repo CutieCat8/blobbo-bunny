@@ -11,7 +11,7 @@ export const hash = (n: number) => { const s = Math.sin(n * 127.1 + 11.7) * 4375
 
 export type Pose = {
   x: number; y: number; z: number; rot: number; tiltX: number; tiltZ: number; scale: number; squash: number; visible: boolean;
-  legs: number; stride: number; armL: number; armR: number; elbow: number; headTilt: number; headY: number; fwdL: number; fwdR: number; bendL: number; bendR: number; handL: string; handR: string; sit: number; crouch: number; lie: number; mood?: Mood; laugh: number; gone: number; look?: number; reach?: { to: string; k: number; v?: [number, number, number] };
+  legs: number; stride: number; armL: number; armR: number; elbow: number; headTilt: number; headY: number; fwdL: number; fwdR: number; bendL: number; bendR: number; handL: string; handR: string; sit: number; crouch: number; lie: number; mood?: Mood; laugh: number; gone: number; look?: number; reach?: { to: string; k: number; v?: [number, number, number] }; up?: { k: number; l: boolean; y: number };
 };
 export const DUR: Record<string, number> = { walk: 1.6, run: 1, move: 1, fly: 1.4, jump: 0.55, spin: 0.6, shake: 0.5, grow: 0.5, fall: 0.6, float: 99, explode: 0.1, turn: 0.35,
   wave: 1.4, point: 1.3, cheer: 1.4, laugh: 1.4, nod: 0.8, no: 0.9, think: 1.6, dance: 2.4, show: 0.3, hide: 0.2,
@@ -56,9 +56,9 @@ export const poseAt = (acts: Do[], t: number, at: number[] = [0, 0], face = 0, s
       case "fall": { const e = u * u; p.y += ((d.to?.[1] ?? 0) - p.y) * e; p.tiltX += (d.k ?? 0) * e; if (u0 >= D && u0 < D + 0.25) p.squash += 0.3 * Math.sin(((u0 - D) / 0.25) * Math.PI); break; }
       case "float": if (on) p.y += (d.height ?? 0.25) * (Math.sin(u0 * 2.2 - Math.PI / 2) + 1) * 0.5; break;
       case "explode": p.visible = false; p.gone = u0; break;
-      case "wave": hand(p, env, "", "open"); p.armR += env * (2.5 + 0.35 * Math.sin(u0 * 13)); p.elbow += env * 0.3; p.headTilt += env * 0.1; break;
+      case "wave": hand(p, env, "", "open"); if (env > 0.01) p.up = { k: smooth(env), l: false, y: 1.2 + 0.09 * Math.sin(u0 * 13) }; p.armR += env * (2.5 + 0.35 * Math.sin(u0 * 13)); p.elbow += env * 0.3; p.headTilt += env * 0.1; break;
       case "point": { p.armR += env * 1.55; p.tiltX += env * 0.08; hand(p, env, "", "point"); if (d.what && env > 0.01) p.reach = { to: "@" + d.what, k: smooth(env) }; break; }
-      case "cheer": hand(p, env, "fist", "fist"); p.armL += env * (2.6 + 0.2 * Math.sin(u0 * 14)); p.armR += env * (2.6 + 0.2 * Math.cos(u0 * 14)); p.y += env * Math.abs(Math.sin(u0 * 9)) * 0.16; break;
+      case "cheer": hand(p, env, "fist", "fist"); if (env > 0.01) p.up = { k: smooth(env), l: true, y: 1.36 + 0.07 * Math.sin(u0 * 14) }; p.armL += env * (2.6 + 0.2 * Math.sin(u0 * 14)); p.armR += env * (2.6 + 0.2 * Math.cos(u0 * 14)); p.y += env * Math.abs(Math.sin(u0 * 9)) * 0.16; break;
       case "laugh": p.laugh = Math.max(p.laugh, env); p.squash += env * 0.07 * Math.sin(u0 * 24); p.tiltX -= env * 0.12; break;
       case "nod": p.headY -= env * 0.07 * (0.5 + 0.5 * Math.sin(u0 * 15)); break;
       case "no": p.headTilt += env * 0.16 * Math.sin(u0 * 15); break;
@@ -77,7 +77,7 @@ export const poseAt = (acts: Do[], t: number, at: number[] = [0, 0], face = 0, s
       case "cross": p.fwdL += env * 0.95; p.fwdR += env * 0.95; p.bendL += env * 1.45; p.bendR += env * 1.45; hand(p, env, "fist", "fist"); break;
       case "hips": p.armL += env * 0.55; p.armR += env * 0.55; p.bendL += env * -1.5; p.bendR += env * -1.5; hand(p, env, "fist", "fist"); break;
       case "scratch": p.armR += env * 2.35; p.bendR += env * (1.25 + 0.2 * Math.sin(u0 * 26)); p.headTilt -= env * 0.12; reach(p, env, "top"); break;
-      case "hero": p.armL += env * 0.6; p.bendL += env * -1.5; p.armR += env * 2.95; hand(p, env, "fist", "fist"); p.headY += env * 0.03; break;
+      case "hero": if (env > 0.01) p.up = { k: smooth(env), l: false, y: 1.62 }; p.armL += env * 0.6; p.bendL += env * -1.5; p.armR += env * 2.95; hand(p, env, "fist", "fist"); p.headY += env * 0.03; break;
       case "hand": hand(p, env, d.what ?? "open", d.what ?? "open"); p.fwdR += env * 1.6; break;
       case "push": p.fwdL += env * 1.5; p.fwdR += env * 1.5; p.tiltX += env * 0.32; hand(p, env, "open", "open"); p.legs += u0 * 7; p.stride = Math.max(p.stride, env * 0.35); p.x += env * 0.02 * Math.sin(u0 * 20); break;
       case "pull": p.fwdL += env * 1.4; p.fwdR += env * 1.4; p.bendL += env * 0.4; p.bendR += env * 0.4; p.tiltX -= env * 0.3; hand(p, env, "fist", "fist"); break;

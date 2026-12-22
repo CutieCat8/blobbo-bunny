@@ -1,0 +1,7 @@
+name: Something is broken
+description: A film that does not build, render or look right
+body:
+  - { type: textarea, attributes: { label: What happened, description: What you ran and what came out }, validations: { required: true } }
+  - { type: textarea, attributes: { label: film.json, render: json, description: The smallest film that shows it. Remove keys and private text } }
+  - { type: textarea, attributes: { label: Output of "bb.py doctor", render: text }, validations: { required: true } }
+  - { type: input, attributes: { label: System and graphics card, placeholder: Windows 11 with WSL Ubuntu 24.04, RTX 3060 } }

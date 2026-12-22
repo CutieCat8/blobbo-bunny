@@ -21,7 +21,6 @@
  "cast": [
   {
    "id": "lung",
-   "style": "soft",
    "body": "#2f9e6b",
    "pants": "#3b3f5c",
    "skin": "#e9b487",
@@ -30,13 +29,11 @@
    "hair": "#d9d4cf",
    "mustache": true,
    "voice": {
-    "pitch": -5,
-    "tempo": 1.0
+    "character": "uncle"
    }
   },
   {
    "id": "fah",
-   "style": "soft",
    "body": "#ff7a45",
    "pants": "#3a5ea8",
    "skin": "#f2b888",
@@ -45,7 +42,7 @@
    "hair": "#2c1e2b",
    "size": 0.88,
    "voice": {
-    "pitch": 3
+    "character": "girl"
    }
   }
  ],

@@ -8,7 +8,7 @@ export type Spot = { v: THREE.Vector3; h: number; arr: boolean; face: number };
 type Shot = { d: number; h: number; y: number; blur: number; ang?: number; roll?: number; fov?: number; rel?: boolean };
 // distance, camera height and look height (both x subject height), lens blur, extra angle, roll, lens; rel = measured from where the subject faces
 export const SHOT: Record<string, Shot> = {
-  extreme: { d: 1.05, h: 0.76, y: 0.76, blur: 15 }, macro: { d: 1.5, h: 0.72, y: 0.72, blur: 13 }, close: { d: 2.9, h: 0.8, y: 0.74, blur: 10 }, medium: { d: 4.3, h: 0.85, y: 0.62, blur: 6 }, full: { d: 6.2, h: 0.95, y: 0.52, blur: 3 },
+  extreme: { d: 1.75, h: 0.76, y: 0.76, blur: 15 }, macro: { d: 2.1, h: 0.72, y: 0.72, blur: 13 }, close: { d: 2.9, h: 0.8, y: 0.74, blur: 10 }, medium: { d: 4.3, h: 0.85, y: 0.62, blur: 6 }, full: { d: 6.2, h: 0.95, y: 0.52, blur: 3 },
   wide: { d: 11, h: 1.7, y: 0.75, blur: 0 }, establishing: { d: 17, h: 4.2, y: 1.2, blur: 0, fov: 46 }, top: { d: 5.5, h: 4.2, y: 0.3, blur: 0 }, birdseye: { d: 0.02, h: 7.2, y: 0, blur: 0 }, low: { d: 3.6, h: 0.16, y: 0.78, blur: 4 }, worm: { d: 1.9, h: 0.05, y: 0.95, blur: 5, fov: 58 },
   hero: { d: 3.4, h: 0.3, y: 0.7, blur: 7, ang: 22, fov: 46 }, over: { d: -3.4, h: 1.25, y: 0.75, blur: 0 }, shoulder: { d: -1.9, h: 1.12, y: 0.86, blur: 4, ang: 24, rel: true }, dutch: { d: 3.7, h: 0.6, y: 0.66, blur: 5, roll: 14, ang: 12 }, profile: { d: 3.6, h: 0.8, y: 0.66, blur: 7, ang: 82, rel: true },
   front: { d: 3.4, h: 0.82, y: 0.7, blur: 7, rel: true }, back: { d: -4.2, h: 0.95, y: 0.62, blur: 4, rel: true }, pov: { d: -0.05, h: 0.8, y: 0.8, blur: 0, rel: true, fov: 62 }, two: { d: 5, h: 0.9, y: 0.6, blur: 3 }, telephoto: { d: 14, h: 0.9, y: 0.6, blur: 16, fov: 15 }, insert: { d: 1.9, h: 1.5, y: 0.45, blur: 9, ang: 25 },
@@ -26,7 +26,7 @@ export class Camera {
       case "crane": y += 3.4 * a * smoother(u) * tall; d *= 1 + 0.35 * a * smoother(u); break; case "spiral": ang += u * Math.PI * 1.6 * a; y += 1.5 * a * smooth(u) * tall; d *= 1 - 0.25 * smooth(u); break;
       case "handheld": { const n = (q: number) => Math.sin(t * 1.9 + q) * 0.5 + Math.sin(t * 3.7 + q * 2.3) * 0.3 + Math.sin(t * 7.1 + q * 3.1) * 0.12; jit.set(n(0) * 0.055, n(4) * 0.045, n(9) * 0.03).multiplyScalar(a); roll += n(2) * 0.012 * a; d *= 1 - 0.05 * u; break; }
       case "dollyzoom": { const e = smoother(u) * a, f0 = fov, f1 = f0 * (1 + 0.95 * e); d *= Math.tan((f0 / 2) * D2R) / Math.tan((f1 / 2) * D2R); fov = f1; break; }                     // the subject keeps its size while the world stretches
-      case "crash": d *= 1 - 0.55 * a * (1 - (1 - clamp((t - k.at) / 0.22)) ** 4); break; case "tilt": ty += (smoother(u) - 1) * 1.1 * a * tall; break; case "pan": tx += (smoother(u) - 0.5) * 2.4 * a; break; case "breathe": d *= 1 + 0.02 * a * Math.sin(t * 1.4); break;
+      case "crash": d *= 1 - 0.38 * a * (1 - (1 - clamp((t - k.at) / 0.22)) ** 4); break; case "tilt": ty += (smoother(u) - 1) * 1.1 * a * tall; break; case "pan": tx += (smoother(u) - 0.5) * 2.4 * a; break; case "breathe": d *= 1 + 0.02 * a * Math.sin(t * 1.4); break;
     }
     const look = new THREE.Vector3(calm.x + (sx + tx) * Math.cos(ang), (now.arr ? now.v.y : calm.y + H * c.y) + ty, calm.z - (sx + tx) * Math.sin(ang)), pos = new THREE.Vector3(calm.x + Math.sin(ang) * d + sx * Math.cos(ang), Math.max(0.05, (now.arr ? now.v.y : calm.y) + (k.height ?? H * c.h) + y), calm.z + Math.cos(ang) * d - sx * Math.sin(ang)).add(jit);
     if (k.shot === "top") pos.z = calm.z + Math.cos(ang) * d * 0.55;

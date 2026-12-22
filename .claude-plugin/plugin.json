@@ -1,0 +1,10 @@
+{
+  "name": "blobbo-bunny",
+  "version": "1.0.0",
+  "description": "One idea in, one finished animated film out: story, Thai and multi-language voice, lip-sync, 16 looks, physics, sound and captions.",
+  "author": { "name": "CutieCat8", "url": "https://github.com/CutieCat8" },
+  "homepage": "https://github.com/CutieCat8/blobbo-bunny",
+  "repository": "https://github.com/CutieCat8/blobbo-bunny",
+  "license": "MIT",
+  "keywords": ["animation", "video", "shorts", "thai", "lip-sync", "remotion", "threejs"]
+}
