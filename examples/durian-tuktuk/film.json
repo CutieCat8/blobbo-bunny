@@ -1,0 +1,552 @@
+{
+ "title": "ตุ๊กตุ๊กนิวเคลียร์",
+ "lang": "th",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "voice": {
+  "provider": "paradee",
+  "tempo": 1.08
+ },
+ "captions": {
+  "max": 14,
+  "y": 73,
+  "accent": "#ffd93b"
+ },
+ "music": {
+  "mood": "playful"
+ },
+ "cast": [
+  {
+   "id": "lung",
+   "style": "soft",
+   "body": "#2f9e6b",
+   "pants": "#3b3f5c",
+   "skin": "#e9b487",
+   "hat": "band",
+   "accent": "#e2453c",
+   "hair": "#d9d4cf",
+   "mustache": true,
+   "voice": {
+    "pitch": -5,
+    "tempo": 1.0
+   }
+  },
+  {
+   "id": "fah",
+   "style": "soft",
+   "body": "#ff7a45",
+   "pants": "#3a5ea8",
+   "skin": "#f2b888",
+   "hat": "bun",
+   "accent": "#ffd23f",
+   "hair": "#2c1e2b",
+   "size": 0.88,
+   "voice": {
+    "pitch": 3
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "set": "street",
+   "time": "day",
+   "lines": [
+    {
+     "text": "ลุงคนนี้เติมทุเรียนแทนน้ำมัน แล้วเมืองก็เกือบหายไปทั้งเมือง"
+    }
+   ],
+   "actors": [
+    {
+     "id": "lung",
+     "at": [
+      -1.25,
+      0.7
+     ],
+     "face": 20,
+     "mood": "smug",
+     "do": [
+      {
+       "act": "point",
+       "at": 0.3
+      },
+      {
+       "act": "shake",
+       "at": "word:เมือง",
+       "dur": 1.2,
+       "mood": "shock"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "tuk",
+     "kind": "tuktuk",
+     "at": [
+      0.55,
+      -0.6
+     ],
+     "face": -28,
+     "do": [
+      {
+       "act": "shake",
+       "at": "word:แล้ว",
+       "dur": 2.4,
+       "k": 1.6
+      }
+     ]
+    },
+    {
+     "id": "d1",
+     "kind": "durian",
+     "at": [
+      0.5,
+      3.2,
+      -0.6
+     ],
+     "scale": 0.8,
+     "do": [
+      {
+       "act": "fall",
+       "at": "word:ทุเรียน-0.25",
+       "to": [
+        0,
+        0.8,
+        0
+       ],
+       "dur": 0.45
+      },
+      {
+       "act": "hide",
+       "at": "word:แทน"
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "full",
+     "on": [
+      -0.25,
+      1.15,
+      0
+     ],
+     "dist": 8.2,
+     "height": 0.2,
+     "move": "push"
+    },
+    {
+     "at": "word:แล้ว",
+     "shot": "close",
+     "on": "lung",
+     "angle": 14,
+     "move": "push",
+     "roll": 4
+    }
+   ],
+   "fx": [
+    {
+     "kind": "smoke",
+     "at": "word:แล้ว-0.4",
+     "on": [
+      0.9,
+      0.9,
+      -1.6
+     ],
+     "dur": 2
+    },
+    {
+     "kind": "shake",
+     "at": "word:เมือง",
+     "dur": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "drop",
+     "at": "word:ทุเรียน-0.3",
+     "gain": -8
+    },
+    {
+     "name": "thud",
+     "at": "word:ทุเรียน+0.2"
+    },
+    {
+     "name": "engine",
+     "at": "word:แล้ว-0.2",
+     "gain": -4
+    },
+    {
+     "name": "riser",
+     "at": "end-1.9",
+     "gain": -8
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "set": "street",
+   "time": "day",
+   "lines": [
+    {
+     "who": "fah",
+     "text": "ลุง! ทำไมรถมันเรืองแสงอะ?"
+    },
+    {
+     "who": "lung",
+     "text": "ไม่ต้องห่วงหนู นี่แค่เกียร์สอง"
+    }
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "at": [
+      0.75,
+      0.9
+     ],
+     "face": -35,
+     "mood": "worried",
+     "do": [
+      {
+       "act": "jump",
+       "at": 0.1
+      },
+      {
+       "act": "point",
+       "at": "word:ทำไม"
+      }
+     ]
+    },
+    {
+     "id": "lung",
+     "at": [
+      -0.8,
+      0.5
+     ],
+     "face": 40,
+     "mood": "smug",
+     "do": [
+      {
+       "act": "no",
+       "at": "line:2"
+      },
+      {
+       "act": "laugh",
+       "at": "end-0.7",
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "tuk",
+     "kind": "tuktuk",
+     "at": [
+      -0.1,
+      -2.4
+     ],
+     "face": 90,
+     "color": "#5fd65a",
+     "do": [
+      {
+       "act": "shake",
+       "at": 0,
+       "dur": 6,
+       "k": 0.8
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "medium",
+     "on": "fah",
+     "angle": -16,
+     "move": "push"
+    },
+    {
+     "at": "line:2-0.1",
+     "shot": "close",
+     "on": "lung",
+     "angle": 18,
+     "glide": 0.35
+    }
+   ],
+   "fx": [
+    {
+     "kind": "sparkles",
+     "at": 0.1,
+     "on": "tuk",
+     "dur": 4,
+     "size": 1.6,
+     "color": "#c8ff7a"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "boing",
+     "at": 0.1,
+     "gain": -4
+    },
+    {
+     "name": "whoosh",
+     "at": "line:2-0.1"
+    },
+    {
+     "name": "engine",
+     "at": 0.6,
+     "gain": -10
+    }
+   ]
+  },
+  {
+   "id": "launch",
+   "set": "street",
+   "time": "sunset",
+   "lines": [
+    {
+     "text": "พอเขาเข้าเกียร์สาม รถก็ระเบิดตูม แล้วพุ่งทะลุฟ้า"
+    }
+   ],
+   "actors": [
+    {
+     "id": "fah",
+     "at": [
+      1.35,
+      1.6
+     ],
+     "face": -150,
+     "mood": "shock",
+     "do": [
+      {
+       "act": "cheer",
+       "at": "word:พุ่ง"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "tuk",
+     "kind": "tuktuk",
+     "at": [
+      -0.3,
+      -1.6
+     ],
+     "face": 15,
+     "color": "#5fd65a",
+     "do": [
+      {
+       "act": "shake",
+       "at": 0,
+       "dur": 2.6,
+       "k": 2
+      },
+      {
+       "act": "move",
+       "at": "word:ระเบิด",
+       "to": [
+        -0.3,
+        30,
+        -7
+       ],
+       "dur": 3
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "low",
+     "on": [
+      -0.2,
+      1.1,
+      -1.5
+     ],
+     "dist": 5,
+     "height": -0.8,
+     "move": "push"
+    },
+    {
+     "at": "word:ระเบิด-0.1",
+     "shot": "wide",
+     "on": [
+      0,
+      3.2,
+      -1.5
+     ],
+     "dist": 11.5,
+     "height": -1.6,
+     "move": "rise"
+    },
+    {
+     "at": "word:พุ่ง",
+     "shot": "low",
+     "on": "tuk",
+     "dist": 9,
+     "height": -5,
+     "move": "pull",
+     "roll": -6,
+     "glide": 0.25
+    }
+   ],
+   "fx": [
+    {
+     "kind": "explosion",
+     "at": "word:ระเบิด",
+     "on": [
+      -0.3,
+      0.5,
+      -1.6
+     ],
+     "size": 1.9,
+     "dur": 1.7
+    },
+    {
+     "kind": "speedlines",
+     "at": "word:พุ่ง",
+     "dur": 2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "at": 0.2
+    },
+    {
+     "name": "tick",
+     "at": 0.6
+    },
+    {
+     "name": "tick",
+     "at": 1.0
+    },
+    {
+     "name": "bigboom",
+     "at": "word:ระเบิด",
+     "gain": 2
+    },
+    {
+     "name": "rocket",
+     "at": "word:ระเบิด+0.3",
+     "gain": -4
+    }
+   ]
+  },
+  {
+   "id": "moon",
+   "set": "space",
+   "transition": "flash",
+   "lines": [
+    {
+     "text": "ตอนนี้ลุงอยู่บนดวงจันทร์ และเปิดวินคันแรกของจักรวาล"
+    },
+    {
+     "who": "lung",
+     "text": "ไปดาวอังคาร สองร้อย ไม่กดมิเตอร์นะ"
+    }
+   ],
+   "actors": [
+    {
+     "id": "lung",
+     "at": [
+      -0.95,
+      0.5
+     ],
+     "face": 15,
+     "mood": "happy",
+     "do": [
+      {
+       "act": "wave",
+       "at": 0.5,
+       "dur": 1.8
+      },
+      {
+       "act": "point",
+       "at": "line:2",
+       "mood": "smug"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "tuk",
+     "kind": "tuktuk",
+     "at": [
+      0.75,
+      -0.7
+     ],
+     "face": -30,
+     "color": "#5fd65a",
+     "do": [
+      {
+       "act": "float",
+       "at": 0,
+       "height": 0.3
+      }
+     ]
+    },
+    {
+     "id": "s",
+     "kind": "sign",
+     "at": [
+      -1.9,
+      -1.9
+     ],
+     "face": 20,
+     "text": "วินตุ๊กตุ๊ก\nดวงจันทร์",
+     "scale": 0.85
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "full",
+     "on": [
+      -0.45,
+      1.15,
+      0
+     ],
+     "dist": 8.8,
+     "move": "orbit",
+     "amount": 0.8
+    },
+    {
+     "at": "line:2-0.08",
+     "shot": "close",
+     "on": "lung",
+     "angle": -8,
+     "move": "push"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sparkle",
+     "at": 0.1
+    },
+    {
+     "name": "coin",
+     "at": "word:สองร้อย"
+    },
+    {
+     "name": "error",
+     "at": "end-0.3",
+     "gain": -10
+    }
+   ],
+   "tail": 0.5
+  }
+ ],
+ "look": {
+  "style": "soft"
+ }
+}

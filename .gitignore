@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+build/
+.env
+*.mp4
+sounds/*
+!sounds/README.md
+*-analysis/
+sounds-demo.wav

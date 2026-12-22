@@ -1,0 +1,250 @@
+{
+ "title": "The Cat Owns the Building",
+ "lang": "en",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "voice": {
+  "provider": "silent"
+ },
+ "captions": {
+  "max": 16,
+  "y": 74,
+  "accent": "#7cf0c8"
+ },
+ "music": {
+  "mood": "mystery"
+ },
+ "cast": [
+  {
+   "id": "max",
+   "style": "block",
+   "body": "#4f7df0",
+   "pants": "#2c3352",
+   "skin": "#c98d5f",
+   "hat": "tuft",
+   "accent": "#ffffff",
+   "hair": "#2a1c1c",
+   "glasses": true
+  },
+  {
+   "id": "agent",
+   "style": "flat",
+   "body": "#7a4fc0",
+   "pants": "#2b2238",
+   "skin": "#ffd9b0",
+   "hat": "none",
+   "head": "pear",
+   "accent": "#ffcb3d"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "rent",
+   "set": "room",
+   "time": "day",
+   "color": "#f0c27a",
+   "lines": [
+    {
+     "text": "Max paid his rent in tuna for three years before he asked why."
+    }
+   ],
+   "actors": [
+    {
+     "id": "max",
+     "at": [
+      -0.7,
+      0.4
+     ],
+     "face": 25,
+     "mood": "neutral",
+     "do": [
+      {
+       "act": "nod",
+       "at": 0.4
+      },
+      {
+       "act": "think",
+       "at": "word:before",
+       "mood": "worried"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "table",
+     "at": [
+      0.75,
+      0
+     ],
+     "color": "#c98d54"
+    },
+    {
+     "id": "tuna",
+     "kind": "shape",
+     "at": [
+      0.75,
+      0.85,
+      0
+     ],
+     "do": [
+      {
+       "act": "show",
+       "at": "word:tuna"
+      }
+     ],
+     "parts": [
+      {
+       "geo": "cylinder",
+       "size": [
+        0.26,
+        0.26,
+        0.16
+       ],
+       "at": [
+        0,
+        0.08,
+        0
+       ],
+       "color": "#c9ced8"
+      },
+      {
+       "geo": "cylinder",
+       "size": [
+        0.22,
+        0.22,
+        0.02
+       ],
+       "at": [
+        0,
+        0.17,
+        0
+       ],
+       "color": "#ff9b8a"
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "full",
+     "on": [
+      0,
+      1,
+      0
+     ],
+     "dist": 8.4,
+     "angle": 6
+    },
+    {
+     "at": "word:before",
+     "shot": "close",
+     "on": "max",
+     "angle": 18,
+     "glide": 0.4
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "at": "word:tuna"
+    },
+    {
+     "name": "creak",
+     "at": "word:before",
+     "gain": -8
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "set": "street",
+   "time": "night",
+   "lines": [
+    {
+     "who": "agent",
+     "text": "The landlord prefers not to be stroked."
+    },
+    {
+     "who": "max",
+     "text": "Not to be what?"
+    }
+   ],
+   "actors": [
+    {
+     "id": "agent",
+     "at": [
+      0.75,
+      0.3
+     ],
+     "face": -30,
+     "mood": "smug",
+     "do": [
+      {
+       "act": "no",
+       "at": "word:not"
+      }
+     ]
+    },
+    {
+     "id": "max",
+     "at": [
+      -0.8,
+      0.5
+     ],
+     "face": 35,
+     "mood": "shock",
+     "do": [
+      {
+       "act": "jump",
+       "at": "line:2",
+       "height": 0.3
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "lamp",
+     "at": [
+      -1.9,
+      -1.4
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "medium",
+     "on": "agent",
+     "angle": -14
+    },
+    {
+     "at": "line:2-0.1",
+     "shot": "close",
+     "on": "max",
+     "angle": 16
+    }
+   ],
+   "sfx": [
+    {
+     "name": "crickets",
+     "at": 0,
+     "gain": -14
+    },
+    {
+     "name": "boing",
+     "at": "line:2",
+     "gain": -6
+    }
+   ]
+  }
+ ],
+ "look": {
+  "style": "ink"
+ }
+}
