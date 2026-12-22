@@ -30,4 +30,4 @@ jobs:
           python tools/bb.py audit demo
           BB_FAST=1 python tools/bb.py stills demo 1 9.5 --scale 0.3
       - uses: actions/upload-artifact@v4
-        with: { name: pictures-${{ matrix.os }}, path: demo/build/sheet.jpg }
+        with: { name: "pictures-${{ matrix.os }}", path: demo/build/sheet.jpg }
