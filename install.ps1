@@ -6,6 +6,6 @@ if ($PSScriptRoot -and (Test-Path "$PSScriptRoot\tools\bb.py")) { $dir = $PSScri
 Set-Location $dir
 function Run { & $args[0] $args[1..($args.Length - 1)]; if ($LASTEXITCODE -ne 0) { Write-Host "Stopped at: $args"; exit 1 } }
 if (-not (Test-Path ".venv\Scripts\python.exe")) { Run python -m venv .venv }
-Run .venv\Scripts\python -m pip install -q -r requirements.txt
+Run .venv\Scripts\python -m pip install --timeout 30 --retries 8 -r requirements.txt
 Run npm ci --prefix engine --no-fund --no-audit
 .venv\Scripts\python tools\bb.py doctor
