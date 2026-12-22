@@ -1,4 +1,5 @@
 // The soft 3D look: rounded clay shapes, big softbox light, gentle contact shadows, no outlines.
+import { NOINK } from "./vendor/ink";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -75,7 +76,7 @@ export class SoftChar {
     }
     if (o.glasses) { const br = at(M(new THREE.CapsuleGeometry(0.011, 0.05, 6, 10), dk, 0.7), 0, 0.03, Z(0, 0) + 0.045); br.rotation.z = Math.PI / 2; H.add(br); }
     // the mouth is painted on a patch that hugs the head
-    const patch = new THREE.Mesh(o.head === "square" ? new THREE.PlaneGeometry(0.4, 0.3) : new THREE.SphereGeometry(R * 1.012, 32, 24, Math.PI / 2 - 0.5, 1, Math.PI / 2 + 0.02, 0.75), new THREE.MeshBasicMaterial({ map: this.c.t, transparent: true, depthWrite: false, toneMapped: true })); if (o.head === "square") patch.position.set(0, -0.2, 0.395); else patch.scale.set(1.06, 0.95, 0.98); patch.position.z += this.snoutOut; H.add(patch);
+    const patch = new THREE.Mesh(o.head === "square" ? new THREE.PlaneGeometry(0.4, 0.3) : new THREE.SphereGeometry(R * 1.012, 32, 24, Math.PI / 2 - 0.5, 1, Math.PI / 2 + 0.02, 0.75), new THREE.MeshBasicMaterial({ map: this.c.t, transparent: true, depthWrite: false, toneMapped: true })); if (o.head === "square") patch.position.set(0, -0.2, 0.395); else patch.scale.set(1.06, 0.95, 0.98); patch.position.z += this.snoutOut; patch.layers.set(NOINK); H.add(patch);
     this.drop = at(M(new THREE.SphereGeometry(0.038, 16, 12), "#8fd8ff", 0.9), 0.33, 0.16, Z(0.33, 0.16) + 0.02); this.drop.scale.set(0.8, 1.25, 0.6); H.add(this.drop);
     // hair and hats
     const cap = (k: number, th: number, tilt: number, c: string, gloss = 0.22) => { const m = M(new THREE.SphereGeometry(R * k, 44, 30, 0, Math.PI * 2, 0, th), c, gloss); (m.material as THREE.Material) = (m.material as THREE.Material).clone(); (m.material as THREE.Material).side = THREE.DoubleSide; m.scale.set(1.06, 0.97, 1); m.rotation.x = tilt; H.add(m); return m; };
@@ -131,7 +132,7 @@ export class SoftChar {
     for (const e of this.eyes) {
       e.heart.visible = m === "love" && !shut; e.arc.visible = joy || (shut && m !== "shock"); e.arc.rotation.z = joy ? 0 : Math.PI; e.arc.position.y = joy ? -0.02 : 0.02; e.dot.visible = !e.arc.visible && !e.heart.visible; e.white.visible = m === "shock";
       const lid = m === "smug" ? 0.62 : m === "angry" ? 0.82 : 1, big = m === "shock" ? 0.62 : m === "happy" ? 1.08 : 1; e.dot.scale.set(big, big * lid, 1); e.dot.position.set(f.look * 0.016, m === "smug" ? -0.012 : 0, m === "shock" ? 0.02 : 0);
-      const inner = m === "angry" ? -0.5 : m === "worried" || m === "sad" ? 0.42 : m === "smug" && e.s > 0 ? 0.3 : -0.06; e.brow.rotation.z = Math.PI / 2 - e.s * inner * -1; e.brow.position.y = (m === "shock" ? 0.17 : m === "angry" ? 0.098 : m === "smug" ? (e.s > 0 ? 0.135 : 0.1) : 0.128); }
+      const inner = m === "angry" ? -0.5 : m === "worried" || m === "sad" ? 0.42 : m === "smug" && e.s > 0 ? 0.3 : 0.05; e.brow.rotation.z = Math.PI / 2 - e.s * inner; /* above 0: the inner end goes up */ e.brow.position.y = (m === "shock" ? 0.17 : m === "angry" ? 0.098 : m === "smug" ? (e.s > 0 ? 0.135 : 0.1) : 0.128); }
     for (const c of this.cheeks) (c.material as THREE.MeshStandardMaterial).opacity = m === "happy" || m === "love" ? 0.75 : 0.42;
     this.drop.visible = m === "worried";
     const g = this.c.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 512, 384); g.translate(256, 190); g.scale(6.2, 6.2); g.translate(0, -24); drawFace(g, { ...f, look: 0, ink: "#6b2f38", mouthOnly: true, mustache: false, glasses: false }); this.c.t.needsUpdate = true;

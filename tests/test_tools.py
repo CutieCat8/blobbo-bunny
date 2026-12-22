@@ -19,6 +19,11 @@ class Case(unittest.TestCase):
 
 
 class Films(Case):
+    def test_eyebrows_say_what_the_mood_says(self):
+        """angry must pull the inner ends down, worried must lift them: it was the wrong way round once"""
+        src = (ROOT / "engine/src/soft.ts").read_text(encoding="utf-8")
+        self.assertIn("Math.PI / 2 - e.s * inner;", src); self.assertIn('m === "angry" ? -0.5', src)
+
     def test_finishes_are_checked_and_reach_piles(self):
         film = {"cast": [{"id": "a", "finish": "gold"}], "scenes": [{"props": [{"kind": "box", "finish": "gould"}], "piles": [{"kind": "crate", "count": 2, "finish": "ice"}]}]}
         with self.assertRaises(timeline.FilmError) as e: timeline.validate(film, Path("."))

@@ -54,13 +54,13 @@ float noise3(vec2 p) { uvec3 v = uvec3(uint(p.x), uint(p.y), floatBitsToUint(see
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  float px = resolution.y / 1920.; vec2 p = uv * resolution / px; vec3 c = inputColor.rgb;
+  float px = min(resolution.x, resolution.y) / 1080.; vec2 p = uv * resolution / px; vec3 c = inputColor.rgb;
 #ifdef CHROMA
   vec2 off = (uv - .5) * chroma * .012; c.r = texture2D(inputBuffer, uv + off).r; c.b = texture2D(inputBuffer, uv - off).b;
 #endif
   c = pow(max(c, 0.), vec3(1. / 2.2)); float l = dot(c, vec3(.299, .587, .114));
   c = mix(vec3(l), c, sat); c = (c - .5) * contrast + .5; c = c + lift * (1. - c); c *= tint; l = dot(c, vec3(.299, .587, .114)); c = mix(c, vec3(l), mono);
-  if (levels > 0.) { float d = h21(floor(p / 6.)) - .5; c = floor(c * levels + .5 + d * .35) / levels; }
+  if (levels > 0.) { float d = h21(floor(p / 6.)) - .5; c = floor(c * levels + .5 + (halftone > 0. ? 0. : d * .35)) / levels; }
   if (halftone > 0.) { mat2 r = mat2(.866, -.5, .5, .866); vec2 q = r * p / 13.; float dots = length(fract(q) - .5), size = sqrt(clamp(1. - l, 0., 1.)) * .62; float ink = smoothstep(size + .07, size - .07, dots) * smoothstep(.78, .5, l); c = mix(c, c * .62, ink * halftone); }
   if (hatch > 0.) { float w = vn(p / 26.) * 5.; float a = smoothstep(.55, .95, sin((p.x + p.y) * .42 + w) * .5 + .5), b = smoothstep(.55, .95, sin((p.x - p.y) * .42 + w) * .5 + .5); float k = a * smoothstep(.78, .5, l) + b * smoothstep(.56, .32, l); c = mix(c, c * .52, clamp(k, 0., 1.) * hatch * (.6 + .4 * vn(p / 3.))); }
   if (paper > 0.) { float f = vn(p / 2.3) * .5 + vn(p / vec2(9., 2.6)) * .3 + vn(p / 70.) * .2; c *= 1. - paper * .17 * (1. - f) ; c += paper * .03 * f; }

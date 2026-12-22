@@ -12,6 +12,6 @@ This skill set out to cover what six other projects do, in one tool with one fil
 | [Open-Generative-AI](https://github.com/Anil-matcha/Open-Generative-AI) (MIT) | a studio app over hundreds of picture and video models | `BB gen` with six providers; `fal`, `replicate` and `comfyui` accept any model they host | the app itself, its workflow editor, and its "no filter" mode: provider safety filters stay on here |
 
 ## Tested and not tested
-- On every push: 27 tests and one film from start to finish on Linux, macOS and Windows.
+- On every push: 29 tests and one film from start to finish on Linux, macOS and Windows.
 - Voices checked by speech recognition: Thai and its 12 characters, English, Spanish, French, German, Italian, Portuguese, Indonesian. Nobody has judged how natural they sound.
 - `gen` was tested against stand-in servers only, never with a real key. ElevenLabs likewise. VoxCPM2 has not been run.

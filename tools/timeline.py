@@ -138,7 +138,7 @@ def when(v, sc, where):
         return sc["a"]
     if isinstance(v, (int, float)):
         return sc["a"] + v
-    m = re.match(r"^(.*?)([+-]\d+(?:\.\d+)?)?$", v.strip())
+    m = re.match(r"^(.*?)([+-](?:\d+(?:\.\d+)?|\.\d+))?$", v.strip())
     key, off = m[1].strip(), float(m[2] or 0)
     if key in ("start", ""):
         return sc["a"] + off

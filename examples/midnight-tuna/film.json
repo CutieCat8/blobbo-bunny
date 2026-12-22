@@ -100,13 +100,15 @@
    ],
    "props": [
     {
-     "kind": "can",
+     "kind": "tin",
      "id": "can",
      "at": [
       0.95,
       1.25
      ],
-     "scale": 1.2
+     "scale": 1.5,
+     "text": "TUNA",
+     "color": "#c8394a"
     },
     {
      "kind": "lamp",

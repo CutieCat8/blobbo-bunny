@@ -49,6 +49,10 @@ def recogniser(lang="th"):
 
 
 def hear(rec, x, sr):
+    if sr != 16000:                               # do it here: the recogniser prints a page of notes when it has to
+        from math import gcd
+        from scipy.signal import resample_poly
+        x = resample_poly(x, 16000 // gcd(sr, 16000), sr // gcd(sr, 16000)); sr = 16000
     s = rec.create_stream(); q = np.zeros(sr // 3, np.float32)
     s.accept_waveform(sr, np.concatenate([q, x.astype(np.float32), q])); rec.decode_stream(s)
     return s.result.text.replace("ํา", "ำ").strip()

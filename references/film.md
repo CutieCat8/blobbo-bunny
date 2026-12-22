@@ -79,13 +79,13 @@ Fine control: `{"use": "day", "from": 120, "high": 20, "power": 1.2, "color": "#
 - transport: tuktuk, car, bus, truck, motorbike, plane, boat, rocket, drone
 - furniture and rooms: table, chair, sofa, bed, shelf, fridge, door, whiteboard, lamp, tv, bench, fence, ladder, stall, pedestal, umbrella, house, bridge, chedi
 - things: crate, box, barrel, chest, bag, gift, book, laptop, phone, clock, key, lock, bell, bulb, battery, magnet, gear, spring, hammer, sword, shield, mic, drum, syringe, server, globe, atom, dna, robot, flag, sign, trophy, coin, money, candle, lantern, krathong, campfire, bomb, tire, balloon
-- to knock over: domino, block, brick, plank, ramp, wall, pin, can, bottle, dice, ball, beachball, football, basketball
+- to knock over: domino, block, brick, plank, ramp, wall, pin, can, tin (flat, for fish), bottle, dice, ball, beachball, football, basketball
 - food: durian, mango, somtam, bowl (noodles), burger, cookie, icecream, egg, cup, pot
 - nature and animals: tree, pine, palm, cactus, flower, mushroom, rock, mountain, volcano, cloud, planet, fish, chicken, buffalo
 - symbols: star, heart, arrow, check, cross
 - your own: image, video (`src` in assets/, `h`), shape
 
-`sign`, `phone`, `tv` take `text` (`\n` for a new line) or, for phone and tv, `src` with a picture or a video. Videos: `start`, `rate`, `loop`.
+`can`, `tin`, `bottle`, `barrel` print `text` on a label. `sign`, `phone`, `tv` take `text` (`\n` for a new line) or, for phone and tv, `src` with a picture or a video. Videos: `start`, `rate`, `loop`.
 
 **Anything else: `shape`**, built from parts:
 ```json
@@ -95,7 +95,7 @@ Fine control: `{"use": "day", "from": 120, "high": 20, "power": 1.2, "color": "#
 ```
 `geo`: box [w,h,d], ball [radius], cylinder [top, bottom, height], cone [radius, height], torus [radius, thickness]. `turn`: [x,y,z] degrees.
 
-**What it is made of**: `"finish": "gold"` on a prop, a pile or a cast member, in any look: gold, silver, copper, metal, glass, ice, jelly, wax, plastic, wood, stone, wool. A gold rabbit is a statue; an ice cube is `{"kind": "box", "finish": "ice"}`.
+**What it is made of**: `"finish": "gold"` on a prop, a pile or a cast member, in any look: gold, silver, copper, metal, glass, ice, jelly, wax, plastic, wood, stone, wool. A gold rabbit is a statue; an ice cube is `{"kind": "block", "finish": "ice"}`.
 
 ### physics
 Give a prop a `body` and it falls, rolls, stacks and collides. Impacts make their own sound and shake the camera a little.

@@ -32,7 +32,7 @@ One word in `film.json` changes everything: materials, light, outlines, lens and
 | **Voice** | Thai with 12 characters from one free voice, English, Chinese, and about 35 more languages. Your own recordings or ElevenLabs if you prefer |
 | **Ears** | A speech recogniser listens to every line and tells you which words came out wrong |
 | **Cast** | People and 14 animals, robots and aliens, lip-synced to the real voice, with fingers that point, count and hold things |
-| **World** | 26 places, 115 props, 12 materials from gold to jelly, 20 light moods that can change on a word, 11 kinds of weather |
+| **World** | 26 places, 116 props, 12 materials from gold to jelly, 20 light moods that can change on a word, 11 kinds of weather |
 | **Camera** | 22 shots, 18 moves, whip pans, dolly zoom, flight paths, rack focus |
 | **Physics** | Things fall, stack, swing, break and explode, the same way every time, and make their own noise |
 | **Graphics** | 28 kinds: charts, bar races, maps, code, chats, quizzes, counters |

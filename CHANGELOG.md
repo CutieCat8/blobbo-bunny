@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.1
+- Fixed: eyebrows of 3D characters were upside down, so angry looked worried and worried looked angry.
+- Fixed: an ink line around the mouth of animals in the ink and comic looks, dirty speckles in comic, patterns too fine in landscape films.
+- Files with film grain are about five times smaller. `+.6` works as a time. `listen` no longer prints pages of notes.
+- New: `tin` prop, printed labels on cans, bottles and barrels, a landscape comic example (why-ice-floats).
+
 ## 1.0
 - 16 looks: soft, clay, real, ceramic, lowpoly, paper, flat, ink, comic, sketch, paint, noir, neon, pixel, blueprint, retro.
 - Light rig with 20 moods that can change on a word, spotlights with beams, lamps, haze, light shafts, lightning.

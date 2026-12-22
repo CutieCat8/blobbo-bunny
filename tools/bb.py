@@ -166,10 +166,10 @@ def stills(a):
     return rc
 
 
-def _join(folder, tl, parts, out, blur, crf):
+def _join(folder, tl, parts, out, blur, crf, rate="16M"):
     """glue the pieces, mix the sub-frames into motion blur, add the sound"""
     lst = parts / "list.txt"; lst.write_text("".join(f"file '{p.name}'\n" for p in sorted(parts.glob("[0-9]*.mp4"))), encoding="utf-8")
-    v = ["-c:v", "copy"] if blur == 1 else ["-vf", f"tmix=frames={max(2, blur * 3 // 4)},fps={tl['fps']}:round=down", "-c:v", "libx264", "-crf", crf, "-preset", "medium", "-pix_fmt", "yuv420p"]
+    v = ["-c:v", "copy"] if blur == 1 else ["-vf", f"tmix=frames={max(2, blur * 3 // 4)},fps={tl['fps']}:round=down", "-c:v", "libx264", "-crf", crf, "-maxrate", rate, "-bufsize", rate, "-preset", "medium", "-pix_fmt", "yuv420p"]
     return run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", lst, "-i", Path(folder) / "build/public/mix.wav", "-map", "0:v", "-map", "1:a", *v, "-c:a", "aac", "-b:a", "192k", "-t", f"{tl['dur']:.3f}", "-movflags", "+faststart", out]).returncode
 
 

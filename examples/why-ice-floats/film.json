@@ -1,0 +1,431 @@
+{
+ "title": "ทำไมน้ำแข็งถึงลอย",
+ "lang": "th",
+ "size": [
+  1920,
+  1080
+ ],
+ "look": {
+  "style": "comic"
+ },
+ "voice": {
+  "provider": "paradee",
+  "tempo": 1.08
+ },
+ "music": {
+  "mood": "playful"
+ },
+ "captions": {
+  "max": 18,
+  "y": 86
+ },
+ "cast": [
+  {
+   "id": "bear",
+   "species": "bear",
+   "skin": "#a86b45",
+   "accent": "#f2d3ad",
+   "body": "#e8483f",
+   "size": 1.15,
+   "voice": {
+    "character": "uncle"
+   }
+  },
+  {
+   "id": "frog",
+   "species": "frog",
+   "skin": "#6cc04a",
+   "accent": "#e9f7c9",
+   "body": "#3f7de0",
+   "hat": "band",
+   "size": 0.8,
+   "voice": {
+    "character": "boy"
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "id": "sink",
+   "set": "beach",
+   "time": "day",
+   "tail": 0.2,
+   "lines": [
+    {
+     "who": "frog",
+     "text": "หินก็จม เหล็กก็จม",
+     "emotion": "happy"
+    },
+    {
+     "who": "frog",
+     "text": "แล้วทำไมน้ำแข็งก้อนเบ้อเริ่มถึงลอย",
+     "gap": 0.25
+    }
+   ],
+   "actors": [
+    {
+     "id": "frog",
+     "at": [
+      -1.5,
+      0.6
+     ],
+     "face": 20,
+     "do": [
+      {
+       "act": "throw",
+       "what": "rock",
+       "to": [
+        2.2,
+        -12
+       ],
+       "at": 0.15
+      },
+      {
+       "act": "shrug",
+       "at": "word:ทำไม"
+      }
+     ]
+    },
+    {
+     "id": "bear",
+     "at": [
+      1.5,
+      0.4
+     ],
+     "face": -20,
+     "do": [
+      {
+       "act": "look",
+       "by": -35,
+       "at": 0.2
+      },
+      {
+       "act": "think",
+       "at": "line:2"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "rock",
+     "kind": "rock",
+     "at": [
+      -1.2,
+      0.9
+     ],
+     "scale": 0.35
+    },
+    {
+     "id": "berg",
+     "kind": "block",
+     "finish": "ice",
+     "at": [
+      0.6,
+      -0.5,
+      -14
+     ],
+     "scale": 7,
+     "face": 20,
+     "do": [
+      {
+       "act": "float",
+       "at": 0,
+       "dur": 9,
+       "height": 0.12
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "wide",
+     "on": [
+      0,
+      1.2,
+      -1
+     ],
+     "angle": -8,
+     "move": "push"
+    },
+    {
+     "at": "line:2",
+     "shot": "medium",
+     "on": "frog",
+     "angle": 12
+    },
+    {
+     "at": "word:เบ้อเริ่ม",
+     "shot": "wide",
+     "on": [
+      0.6,
+      1.2,
+      -14
+     ],
+     "dist": 12,
+     "height": 1.5,
+     "angle": -10,
+     "move": "crash"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "splash",
+     "at": 1.0
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "set": "studio",
+   "color": "#ffd23f",
+   "time": "studio",
+   "lines": [
+    {
+     "who": "bear",
+     "text": "เพราะพอน้ำแข็งตัว มันพองขึ้น"
+    },
+    {
+     "who": "bear",
+     "text": "หนักเท่าเดิม แต่ตัวใหญ่ขึ้นเก้าเปอร์เซ็นต์"
+    },
+    {
+     "who": "frog",
+     "text": "อ๋อ เหมือนลุงหลังปีใหม่เลย",
+     "emotion": "happy",
+     "gap": 0.2
+    },
+    {
+     "who": "bear",
+     "text": "ลุงไม่ได้ลอยสักหน่อย",
+     "emotion": "angry",
+     "gap": 0.3
+    }
+   ],
+   "actors": [
+    {
+     "id": "bear",
+     "at": [
+      -1.3,
+      0.3
+     ],
+     "face": 15,
+     "do": [
+      {
+       "act": "point",
+       "what": "cube",
+       "at": 0.1
+      },
+      {
+       "act": "hips",
+       "at": "line:4",
+       "mood": "angry"
+      }
+     ]
+    },
+    {
+     "id": "frog",
+     "at": [
+      2.1,
+      0.6
+     ],
+     "face": -25,
+     "do": [
+      {
+       "act": "look",
+       "by": -20,
+       "at": 0.1
+      },
+      {
+       "act": "point",
+       "what": "bear",
+       "at": "line:3"
+      },
+      {
+       "act": "laugh",
+       "at": "word:ปีใหม่"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "cube",
+     "kind": "block",
+     "finish": "ice",
+     "at": [
+      0.5,
+      -0.2
+     ],
+     "scale": 1.7,
+     "do": [
+      {
+       "act": "grow",
+       "by": 1.35,
+       "at": "word:พอง",
+       "dur": 0.6
+      },
+      {
+       "act": "wobble",
+       "at": "word:พอง+.6"
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "full",
+     "on": [
+      0.3,
+      1,
+      0
+     ],
+     "angle": -8
+    },
+    {
+     "at": "line:2",
+     "shot": "full",
+     "on": "cube",
+     "angle": 14,
+     "dist": 4.6,
+     "shift": -0.5
+    },
+    {
+     "at": "line:3",
+     "shot": "medium",
+     "on": "frog",
+     "angle": -15
+    },
+    {
+     "at": "line:4",
+     "shot": "close",
+     "on": "bear",
+     "angle": 12,
+     "move": "crash",
+     "dist": 2.9
+    }
+   ],
+   "show": [
+    {
+     "kind": "stat",
+     "at": "word:เก้า",
+     "until": "line:3",
+     "value": 9,
+     "prefix": "+",
+     "suffix": "%",
+     "text": "น้ำแข็งใหญ่กว่าน้ำที่หนักเท่ากัน",
+     "x": 24,
+     "y": 36
+    }
+   ],
+   "sfx": [
+    {
+     "name": "boing",
+     "at": "word:พอง"
+    }
+   ]
+  },
+  {
+   "id": "float",
+   "set": "beach",
+   "time": "golden",
+   "transition": "flash",
+   "tail": 1.1,
+   "lines": [
+    {
+     "who": "frog",
+     "text": "ลอยเฉยเลย",
+     "emotion": "happy",
+     "gap": 0.9
+    }
+   ],
+   "actors": [
+    {
+     "id": "bear",
+     "at": [
+      0.4,
+      -0.1,
+      -13
+     ],
+     "face": 90,
+     "mood": "smug",
+     "do": [
+      {
+       "act": "lie",
+       "at": 0
+      },
+      {
+       "act": "float",
+       "at": 0,
+       "dur": 5,
+       "height": 0.1
+      }
+     ]
+    },
+    {
+     "id": "frog",
+     "at": [
+      0,
+      0.75,
+      -13
+     ],
+     "face": 0,
+     "do": [
+      {
+       "act": "float",
+       "at": 0,
+       "dur": 5,
+       "height": 0.1
+      },
+      {
+       "act": "wave",
+       "at": "line:1"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "berg",
+     "kind": "block",
+     "finish": "ice",
+     "at": [
+      4.4,
+      -0.4,
+      -17
+     ],
+     "scale": 5,
+     "do": [
+      {
+       "act": "float",
+       "at": 0,
+       "dur": 6
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": 0,
+     "shot": "full",
+     "on": [
+      0.2,
+      0.8,
+      -13
+     ],
+     "dist": 5.2,
+     "angle": 8,
+     "move": "pull"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "splash",
+     "at": 0.05
+    }
+   ]
+  }
+ ]
+}

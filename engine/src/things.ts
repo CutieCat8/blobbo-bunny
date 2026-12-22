@@ -62,7 +62,10 @@ export const seek = async (f: string, x: number, rate = 1, loop = true) => { con
 
 const shape = (parts: Part[]) => G(...parts.map((q) => { const s = q.size, gl = q.glow ? 0.9 : 0, m: M = q.geo === "ball" ? O(s[0], q.color, gl) : q.geo === "cylinder" ? C(s[0], s[1] ?? s[0], s[2] ?? 1, q.color, 28, gl) : q.geo === "cone" ? mesh(new THREE.ConeGeometry(s[0], s[1] ?? 1, 28), q.color, gl) : q.geo === "torus" ? T(s[0], s[1] ?? 0.1, q.color) : B(s[0], s[1] ?? s[0], s[2] ?? s[0], q.color, 0.04, gl); const r = (q.turn ?? [0, 0, 0]).map((d) => (d * Math.PI) / 180); return S(rot(m, r[0], r[1], r[2]), ...(q.at ?? [0, 0, 0])); }));
 
-export const makeProp = (p: Prop): Gr => { const g = propOf(p); finish(g, p.finish); return g; };
+/** a printed band around round things: [radius, height of the band, its middle] */
+const LABEL: Record<string, [number, number, number]> = { can: [0.163, 0.3, 0.21], tin: [0.303, 0.14, 0.12], bottle: [0.166, 0.17, 0.22], barrel: [0.383, 0.3, 0.47] };
+const label = (text: string, [r, h, y]: [number, number, number], bg: string) => { const a = 2.3, g = new THREE.CylinderGeometry(r, r, h, 40, 1, true, -a / 2, a), m = new THREE.Mesh(g, toon("#ffffff", textTex(text, r * a, h, "#fff8ec", bg))); m.position.y = y; return m; };
+export const makeProp = (p: Prop): Gr => { const g = propOf(p); finish(g, p.finish); const lb = LABEL[p.kind]; if (lb && p.text) g.add(label(p.text, lb, p.color ?? "#ff6f61")); return g; };
 const propOf = (p: Prop): Gr => {
   const c = p.color;
   switch (p.kind) {
