@@ -26,7 +26,7 @@ def change(x, sr, melody=1.0, throat=1.0, range=1.0, breath=0.0, shake=0.0):
     try:
         import pyworld as pw
     except ImportError as e:
-        raise RuntimeError("Character voices need: pip install pyworld") from e
+        raise RuntimeError("Character voices need: pip install pyworld-prebuilt") from e
     y = np.ascontiguousarray(x, np.float64)
     if len(y) < sr // 20 or not np.any(np.abs(y) > 1e-4):
         return x

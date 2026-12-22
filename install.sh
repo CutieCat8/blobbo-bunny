@@ -11,7 +11,7 @@ if [ -f "$here/tools/bb.py" ]; then dir="$here"; else
   if [ -d "$dir/.git" ]; then say "Updating $dir"; git -C "$dir" pull --ff-only; else say "Downloading into $dir"; mkdir -p "$(dirname "$dir")"; git clone --depth 1 https://github.com/CutieCat8/blobbo-bunny "$dir"; fi
 fi
 cd "$dir"; [ -x .venv/bin/python ] || python3 -m venv .venv || { say "Could not make a Python environment. Linux/WSL: sudo apt install python3-venv"; exit 1; }
-say "Installing Python packages"; .venv/bin/python -m pip install -q --upgrade pip; .venv/bin/python -m pip install -q -r requirements.txt
+say "Installing Python packages (a few hundred MB the first time)"; .venv/bin/python -m pip install -q --upgrade pip; .venv/bin/python -m pip install --timeout 30 --retries 8 -r requirements.txt
 say "Installing the engine"; npm ci --prefix engine --no-fund --no-audit --loglevel=error
 .venv/bin/python tools/bb.py doctor
 say "Done. Open Claude Code and say:  ทำคลิป 20 วินาที เรื่องทำไมแมวชอบเข้ากล่อง"
