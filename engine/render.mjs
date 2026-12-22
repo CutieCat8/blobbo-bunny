@@ -1,22 +1,25 @@
-// node render.mjs <project/build> stills <frames,csv> <scale>   |   node render.mjs <project/build> video <out.mp4> <scale> <crf>
+// node render.mjs <project/build> stills <frames,csv> <scale>   |   node render.mjs <project/build> parts <folder> <scale> <crf> <motion blur samples>
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
-import { bundle } from "@remotion/bundler"; import { ensureBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
-const [build, mode, arg, scale = "1", crf = "18"] = process.argv.slice(2), here = import.meta.dirname;
-const candidates = [process.env.BB_CHROME, "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe"];
-let browserExecutable = candidates.find((p) => p && fs.existsSync(p)) ?? null;
+import { bundle } from "@remotion/bundler"; import { ensureBrowser, openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
+const [build, mode, arg, scale = "1", crf = "18", sub = "1"] = process.argv.slice(2), here = import.meta.dirname;
+const candidates = [process.env.BB_CHROME, "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"];
+const browserExecutable = candidates.find((p) => p && fs.existsSync(p)) ?? null;
 const gl = process.env.BB_GL ?? (process.platform === "linux" && !fs.existsSync("/dev/dri") && !fs.existsSync("/dev/dxg") ? "swangle" : process.platform === "linux" ? "angle-egl" : "angle");
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "blobbo-bunny-"));
 process.on("exit", () => fs.rmSync(outDir, { recursive: true, force: true }));     // Remotion never cleans these up by itself
 if (!browserExecutable) await ensureBrowser();
 const serveUrl = await bundle({ entryPoint: path.join(here, "src/index.tsx"), publicDir: path.join(path.resolve(build), "public"), outDir, onProgress: () => {} });
-const o = { serveUrl, browserExecutable, chromeMode: browserExecutable ? "chrome-for-testing" : "headless-shell", chromiumOptions: { gl }, timeoutInMilliseconds: 240000, inputProps: { fast: process.env.BB_FAST === "1" }, logLevel: "error" };
+const chromeMode = browserExecutable ? "chrome-for-testing" : "headless-shell", chromiumOptions = { gl }, puppeteerInstance = await openBrowser("chrome", { browserExecutable, chromeMode, chromiumOptions, logLevel: "error" });
+const onBrowserLog = (l) => { if (l.type === "error" && !/404|favicon/.test(l.text)) console.error("  page: " + l.text.slice(0, 300)); };
+const o = { serveUrl, browserExecutable, chromeMode, chromiumOptions, puppeteerInstance, timeoutInMilliseconds: 240000, inputProps: { fast: process.env.BB_FAST === "1", sub: +sub }, logLevel: "error", onBrowserLog };
 const composition = await selectComposition({ id: "Film", ...o });
 if (mode === "stills") {
   fs.mkdirSync(path.join(build, "stills"), { recursive: true });
   for (const f of arg.split(",").map(Number)) { const t = Date.now(), output = path.join(build, "stills", `${String(f).padStart(5, "0")}.jpg`); await renderStill({ composition, frame: Math.min(f, composition.durationInFrames - 1), output, imageFormat: "jpeg", jpegQuality: 90, scale: +scale, ...o }); console.log(`${output}  ${((Date.now() - t) / 1000).toFixed(1)}s`); }
 } else {
-  const t0 = Date.now(); let last = 0; const range = process.env.BB_RANGE?.split("-").map(Number);
-  await renderMedia({ composition, ...(range ? { frameRange: range } : {}), codec: "h264", crf: +crf, outputLocation: arg, scale: +scale, audioCodec: "aac", audioBitrate: "192k", imageFormat: "jpeg", jpegQuality: 92, concurrency: process.env.BB_JOBS ? +process.env.BB_JOBS : null, onProgress: ({ renderedFrames: n }) => { if (n >= last + 30) { last = n; const all = range ? range[1] - range[0] + 1 : composition.durationInFrames, s = (Date.now() - t0) / 1000; console.log(`  ${n}/${all} frames, about ${Math.ceil(((s / n) * (all - n)) / 60)} min left`); } }, ...o });
-  console.log(arg);
+  // short pieces: a render that stops halfway carries on from the last finished piece next time
+  const N = composition.durationInFrames, size = 60 * +sub, t0 = Date.now(); let did = 0; fs.mkdirSync(arg, { recursive: true });
+  const todo = []; for (let a = 0; a < N; a += size) { const f = path.join(arg, `${String(a).padStart(6, "0")}.mp4`); if (!fs.existsSync(f)) todo.push([a, Math.min(N, a + size) - 1, f]); } const left = todo.reduce((n, [a, b]) => n + b - a + 1, 0); if (left < N) console.log(`  carrying on: ${N - left} of ${N} frames were already done`);
+  for (const [a, b, f] of todo) { await renderMedia({ composition, frameRange: [a, b], muted: true, codec: "h264", crf: +crf, x264Preset: "medium", outputLocation: f + ".tmp.mp4", scale: +scale, imageFormat: "jpeg", jpegQuality: 93, concurrency: process.env.BB_JOBS ? +process.env.BB_JOBS : null, ...o }); fs.renameSync(f + ".tmp.mp4", f); did += b - a + 1; const s = (Date.now() - t0) / 1000; console.log(`  ${N - left + did}/${N} frames, about ${Math.ceil(((s / did) * (left - did)) / 60)} min left`); }
 }
-process.exit(0);
+await puppeteerInstance.close({ silent: true }); process.exit(0);

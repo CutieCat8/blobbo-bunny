@@ -5,21 +5,15 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "vendor")]
-import soundbank, voice, words as W
+import character, soundbank, voice, words as W
 from dsp import SR, integrated, read_wav, true_peak, write_wav
 
-SETS = ["street", "room", "field", "beach", "space", "studio"]
-TIMES = ["day", "sunset", "night"]
-STYLES = ["soft", "flat", "block"]
-LOOKS = ["soft", "ink"]
+CAT = json.loads((HERE.parent / "engine/catalog.json").read_text(encoding="utf-8"))      # names come from the engine itself: node engine/catalog.mjs
+SETS, STYLES, LOOKS, ACTS, PROPS, SHOTS, MOVES, FX = CAT["sets"], ["soft", "flat", "block"], CAT["looks"], CAT["acts"], CAT["props"], CAT["shots"], CAT["moves"], CAT["fx"]
 MOODS = ["neutral", "happy", "sad", "angry", "shock", "smug", "worried", "sleepy", "love"]
-ACTS = ["walk", "run", "move", "jump", "spin", "shake", "grow", "fall", "float", "show", "hide", "explode", "turn",
-        "wave", "point", "cheer", "laugh", "nod", "no", "think", "dance", "mood", "fly"]
-PROPS = ["tuktuk", "car", "crate", "table", "chair", "phone", "tree", "palm", "rocket", "sign", "durian", "coin", "lamp", "rock",
-         "planet", "bomb", "cookie", "house", "image", "shape", "ball", "tv", "chest"]
-SHOTS = ["close", "medium", "full", "wide", "top", "low", "over", "macro"]
-MOVES = ["none", "push", "pull", "orbit", "rise", "sink", "left", "right"]
-FX = ["explosion", "confetti", "smoke", "speedlines", "sparkles", "hearts", "rain", "flash", "shake"]
+HATS = ["none", "tuft", "bun", "band", "cap", "helmet", "crown", "farmer", "antenna"]
+VIDEO = (".mp4", ".mov", ".webm", ".mkv", ".gif", ".m4v")
+HIT = {"thud": "thud"}
 
 
 class FilmError(RuntimeError):
@@ -37,14 +31,28 @@ def validate(film, project):
     errs = []
     cast = {c.get("id"): c for c in film.get("cast", [])}
     for c in film.get("cast", []):
-        _opt(errs, f"cast {c.get('id')}", "style", c.get("style", "soft"), STYLES)
+        for key, ok in (("style", STYLES), ("species", CAT["species"]), ("hat", HATS)):
+            _opt(errs, f"cast {c.get('id')}", key, c.get(key), ok)
     if not film.get("scenes"):
         errs.append("film.json has no scenes")
     snd = soundbank.names()
+    for where, c in [("voice", film.get("voice", {}))] + [(f"cast {c.get('id')}", c.get("voice", {})) for c in film.get("cast", [])]:
+        _opt(errs, where, "character", c.get("character"), list(character.CHARACTERS)); _opt(errs, where, "provider", c.get("provider"), list(voice.PROVIDERS))
     for i, s in enumerate(film.get("scenes", [])):
         n = f"scene {s.get('id', i + 1)}"
         _opt(errs, n, "set", s.get("set", "studio"), SETS)
-        _opt(errs, n, "time", s.get("time", "day"), TIMES)
+        _opt(errs, n, "time", s.get("time", "day"), CAT["moods"])
+        lt = s.get("light"); keys = lt if isinstance(lt, list) else [lt] if lt else []
+        for k in keys:
+            _opt(errs, n, "light", k if isinstance(k, str) else k.get("use"), CAT["moods"])
+        for w in s.get("weather", []):
+            _opt(errs, n, "weather", w if isinstance(w, str) else w.get("kind"), CAT["weather"])
+        for g in s.get("show", []):
+            _opt(errs, n, "graphic", g.get("kind"), CAT["graphics"])
+            if g.get("src") and not (project / "assets" / g["src"]).is_file():
+                errs.append(f"{n}: picture assets/{g['src']} is missing")
+        for pl in s.get("piles", []):
+            _opt(errs, n, "prop", pl.get("kind", "crate"), PROPS); _opt(errs, n, "pile", pl.get("shape", "line"), PILES)
         ids = {a.get("id") for a in s.get("actors", [])} | {p.get("id") for p in s.get("props", [])}
         for ln in s.get("lines", []):
             if ln.get("who", "narrator") != "narrator" and ln["who"] not in cast:
@@ -57,7 +65,7 @@ def validate(film, project):
             _opt(errs, n, "mood", a.get("mood"), MOODS)
         for p in s.get("props", []):
             _opt(errs, n, "prop", p.get("kind"), PROPS)
-            if p.get("kind") == "image" and not (project / "assets" / str(p.get("src"))).is_file():
+            if (p.get("kind") in ("image", "video") or p.get("src")) and not (project / "assets" / str(p.get("src"))).is_file():
                 errs.append(f"{n}: picture assets/{p.get('src')} is missing")
         for o in s.get("actors", []) + s.get("props", []):
             for d in o.get("do", []):
@@ -66,8 +74,9 @@ def validate(film, project):
         for c in s.get("camera", []):
             _opt(errs, n, "shot", c.get("shot"), SHOTS)
             _opt(errs, n, "camera move", c.get("move"), MOVES)
-            if isinstance(c.get("on"), str) and c["on"] not in ids:
-                errs.append(f"{n}: the camera looks at '{c['on']}', which is not in this scene")
+            for key in ("on", "with", "focus"):
+                if isinstance(c.get(key), str) and c[key] not in ids:
+                    errs.append(f"{n}: the camera looks at '{c[key]}', which is not in this scene")
         for f in s.get("fx", []):
             _opt(errs, n, "fx", f.get("kind"), FX)
         for x in s.get("sfx", []):
@@ -78,6 +87,48 @@ def validate(film, project):
     _opt(errs, "music", "mood", film.get("music", {}).get("mood", "none"), ["none", "file", *soundbank.MOODS])
     if errs:
         raise FilmError("film.json needs fixing:\n  - " + "\n  - ".join(errs))
+
+
+PILES = ["line", "tower", "wall", "pyramid", "rain", "circle", "grid"]
+
+
+def piles(s):
+    """"piles": many copies of one prop, stacked or lined up and ready to fall"""
+    out = []
+    for j, p in enumerate(s.get("piles", [])):
+        kind, how, n, k = p.get("kind", "crate"), p.get("shape", "line"), int(p.get("count", 10)), p.get("scale", 1)
+        x0, y0, z0 = (p.get("at", [0, 0]) + [0])[:3] if len(p.get("at", [0, 0])) == 3 else (p.get("at", [0, 0])[0], 0, p.get("at", [0, 0])[1])
+        b = CAT["size"][kind]; w, h, d = (b[3] - b[0]) * k, (b[4] - b[1]) * k, (b[5] - b[2]) * k; e = .004
+        rnd = np.random.default_rng(p.get("seed", 7 + j)); face = p.get("face", 0); spots = []
+        if how == "line":                                   # dominoes: along "to", or bent by "curve" degrees in total
+            gap, a = p.get("gap", h * .55 if kind == "domino" else w * 1.15), np.arctan2(*(np.subtract(p["to"], [x0, z0]))) if p.get("to") else np.radians(face)
+            if p.get("to") and "gap" not in p and "count" in p: gap = float(np.hypot(*np.subtract(p["to"], [x0, z0]))) / max(1, n - 1)
+            x, z = x0, z0
+            for i in range(n):
+                spots.append((x, y0, z, float(np.degrees(a)))); a += np.radians(p.get("curve", 0)) / max(1, n - 1); x += np.sin(a) * gap; z += np.cos(a) * gap
+        elif how == "tower": spots = [(x0, y0 + i * (h + e), z0, face + (i % 2) * p.get("twist", 0)) for i in range(n)]
+        elif how == "wall":
+            m = p.get("wide", 5); spots = [(x0 + (i % m - (m - 1) / 2 + (.5 if i // m % 2 else 0) * (kind == "brick")) * (w + e), y0 + i // m * (h + e), z0, face) for i in range(n)]
+        elif how == "pyramid":
+            r = 0
+            while len(spots) < n:
+                r += 1; rows = int(np.ceil((np.sqrt(8 * n + 1) - 1) / 2)); c = rows - r + 1
+                if c < 1: break
+                spots += [(x0 + (i - (c - 1) / 2) * (w * 1.04), y0 + (r - 1) * (h + e), z0, face) for i in range(c)]
+            spots = spots[:n]
+        elif how == "circle": spots = [(x0 + np.sin(i / n * 2 * np.pi) * p.get("radius", 2), y0, z0 + np.cos(i / n * 2 * np.pi) * p.get("radius", 2), i / n * 360 + 90 * (kind == "domino")) for i in range(n)]
+        elif how == "grid":
+            m = p.get("wide", int(np.ceil(np.sqrt(n)))); g = p.get("gap", max(w, d) * 1.4); spots = [(x0 + (i % m - (m - 1) / 2) * g, y0, z0 - (i // m) * g, face) for i in range(n)]
+        elif how == "rain":
+            r = p.get("radius", 1.4); spots = [(x0 + rnd.uniform(-r, r), max(y0, 4) + i * p.get("gap", .45), z0 + rnd.uniform(-r, r) * .7, rnd.uniform(0, 360)) for i in range(n)]
+        cols = p.get("colors")
+        for i, (x, y, z, f) in enumerate(spots):
+            q = {"kind": kind, "id": f"{p.get('id', f'pile{j + 1}')}_{i + 1}", "at": [round(float(x), 3), round(float(y), 3), round(float(z), 3)], "face": round(float(f), 1), "scale": k, "body": p.get("body", "dynamic")}
+            if how == "rain" and "at" not in (q["body"] if isinstance(q["body"], dict) else {}): q["body"] = {**(q["body"] if isinstance(q["body"], dict) else {"type": q["body"]}), "spin": [round(float(v), 2) for v in rnd.uniform(-3, 3, 3)]}
+            if cols: q["color"] = cols[i % len(cols)]
+            elif p.get("color"): q["color"] = p["color"]
+            out.append(q)
+    return out
 
 
 def when(v, sc, where):
@@ -118,7 +169,7 @@ def when(v, sc, where):
 
 def _speak(ln, cfg, slot, cache):
     text = (ln.get("say") or ln["text"]).strip()
-    key = hashlib.sha256(json.dumps([text, {k: str(v) for k, v in cfg.items() if k not in ("project", "tempo", "pitch")}], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
+    key = hashlib.sha256(json.dumps([text, {k: str(v) for k, v in cfg.items() if k not in ("project", "tempo", "pitch", "character")}], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:20]
     f, j = cache / f"{key}.npy", cache / f"{key}.json"
     if cfg.get("provider") != "file" and f.is_file() and j.is_file():
         meta = json.loads(j.read_text()); return np.load(f), meta["sr"], meta["chars"]
@@ -156,6 +207,28 @@ def load(project):
 
 def cache_dir(project):
     c = Path(project).resolve() / "build/cache"; c.mkdir(parents=True, exist_ok=True); return c
+
+
+def videos(film, project, pub, scenes):
+    """cut every video that a scene shows into numbered pictures: the engine can then draw any frame in any order"""
+    need, got = {}, {}
+    for s in scenes:
+        for o in [{"src": s.get("background")}, *s["props"], *s.get("show", [])]:
+            f = o.get("src")
+            if f and Path(f).suffix.lower() in VIDEO:
+                need[f] = max(need.get(f, 0), (s["b"] - s["a"]) * o.get("rate", 1) + o.get("start", 0) + .2)
+    for f, secs in need.items():
+        d = pub / "assets/_v" / f; d.mkdir(parents=True, exist_ok=True); fps = min(film.get("fps", 30), 30)
+        subprocess.run(["ffmpeg", "-v", "error", "-t", f"{secs:.2f}", "-i", str(project / "assets" / f), "-vf", f"fps={fps},scale='min(1080,iw)':-2", "-q:v", "4", str(d / "%05d.jpg")], check=True)
+        got[f] = {"n": len(list(d.glob("*.jpg"))), "fps": fps}; (pub / "assets" / f).unlink(missing_ok=True)
+    return got
+
+
+def physics(pub):
+    r = subprocess.run(["node", str(HERE.parent / "engine/physics.mjs"), str(pub)], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        raise FilmError("the physics run failed:\n" + r.stderr[-900:])
+    return json.loads((pub / "timeline.json").read_text(encoding="utf-8"))
 
 
 def lines(film, project):
@@ -201,6 +274,10 @@ def build(project):
                 cut = 0
             if tempo != 1:
                 chars = [(c, a / tempo, b / tempo) for c, a, b in chars] if chars else None; cut /= tempo
+            who_like = cfg.get("character") if cfg.get("provider") != "silent" else None
+            if who_like:
+                m = character.CHARACTERS[who_like]; x = character.change(x, sr, *m[:5]); extra = m[5]
+                if extra != 1: tempo_c = extra; chars = [(c, a / tempo_c, b / tempo_c) for c, a, b in chars] if chars else None; cut /= tempo_c; tempo *= tempo_c
             x = _resample(x, sr, tempo, pitch)
             text = ln["text"].strip()
             tw = W.time_words(W.split(text, lang), x, SR, chars if not ln.get("say") else None, cut)
@@ -222,6 +299,15 @@ def build(project):
         out.update(id=sid, a=sc["a"], b=sc["b"], talk=[{"who": l["who"], "a": l["a"], "b": l["b"]} for l in sc["lines"]])
         for kind in ("actors", "props"):
             out[kind] = [{**o, "do": sorted(({**d, "at": T(d.get("at"))} for d in o.get("do", [])), key=lambda d: d["at"])} for o in s.get(kind, [])]
+        out["props"] += piles(s) if s.get("piles") else []; out.pop("piles", None)
+        for q in out["props"]:
+            q.setdefault("do", [])
+            if isinstance(q.get("body"), dict) and "at" in q["body"]: q["body"] = {**q["body"], "at": T(q["body"]["at"])}
+        lt = s.get("light")
+        if isinstance(lt, list): out["light"] = sorted(({**(k if isinstance(k, dict) else {"use": k}), "at": T(k.get("at") if isinstance(k, dict) else None)} for k in lt), key=lambda k: k["at"])
+        if s.get("lamps"): out["lamps"] = [{**l, **({"at0": T(l["on_at"])} if "on_at" in l else {}), **({"off": T(l["off_at"])} if "off_at" in l else {})} for l in s["lamps"]]
+        if s.get("weather"): out["weather"] = [{**(w if isinstance(w, dict) else {"kind": w}), **({k: T(w[k]) for k in ("at", "until") if k in w} if isinstance(w, dict) else {})} for w in s["weather"]]
+        if s.get("show"): out["show"] = [{**g, "at": T(g.get("at")), "until": T(g["until"]) if "until" in g else T(g.get("at")) + g["dur"] if "dur" in g else sc["b"]} for g in s["show"]]
         out["camera"] = sorted(({**c, "at": T(c.get("at"))} for c in s.get("camera", [{"shot": "full"}])), key=lambda c: c["at"])
         out["fx"] = [{**f, "at": T(f.get("at"))} for f in s.get("fx", [])]
         sc["sfx"] = [{**x, "at": T(x.get("at"))} for x in s.get("sfx", [])]
@@ -232,10 +318,19 @@ def build(project):
         if caps[k + 1]["a"] - caps[k]["b"] < .45:
             caps[k]["b"] = caps[k + 1]["a"]
 
-    mix_info = mix(film, project, dur, clips, [x for s in scenes for x in s.pop("_sfx")], pub, project / "build")
+    sfx = [x for s in scenes for x in s.pop("_sfx")]
     tl = {"fps": fps, "w": film.get("size", [1080, 1920])[0], "h": film.get("size", [1080, 1920])[1], "dur": dur, "title": film.get("title", ""),
-          "cast": film.get("cast", []), "look": film.get("look", {}), "captions": film.get("captions", {}), "scenes": scenes, "caps": caps, "mouths": mouths}
+          "cast": film.get("cast", []), "look": film.get("look", {}), "captions": film.get("captions", {}), "scenes": scenes, "caps": caps, "mouths": mouths, "videos": videos(film, project, pub, scenes)}
     (pub / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False), encoding="utf-8")
+    if any(p.get("body") for s in scenes for p in s["props"]):
+        have = soundbank.names()
+        for s in physics(pub)["scenes"]:                       # every impact makes its own sound, louder when it is harder
+            if s.get("physics", {}).get("sound", True) is False: continue
+            last = {}
+            for h in sorted((s.get("baked") or {}).get("hits", []), key=lambda h: h["t"]):
+                if h["k"] < .32 or h["kind"] not in have or h["t"] - last.get(h["kind"], -9) < (.045 if h["kind"] in ("tick", "tap", "knock") else .1): continue
+                last[h["kind"]] = h["t"]; sfx.append({"name": h["kind"], "at": h["t"], "gain": round(float(20 * np.log10(min(1, h["k"] / 1.6))) - 5, 1)})
+    mix_info = mix(film, project, dur, clips, sfx, pub, project / "build")
     _text_files(film, caps, scenes, project)
     return {"seconds": round(dur, 2), "scenes": len(scenes), "captions": len(caps), **mix_info}
 
@@ -251,7 +346,7 @@ def mix(film, project, dur, clips, sfx, pub, bdir):
     take = {}
     for e in sfx:
         take[e["name"]] = take.get(e["name"], -1) + 1
-        y = soundbank.get(e["name"], take[e["name"]]) * .42 * 10 ** (e.get("gain", 0) / 20)
+        y = soundbank.get(e["name"], take[e["name"]] % 7) * .42 * 10 ** (e.get("gain", 0) / 20)
         i = max(0, int(e["at"] * SR)); y = y[: n - i]; fxb[i:i + len(y)] += y
     mu, m = film.get("music", {}), np.zeros((n, 2))
     if mu.get("mood", "none") == "file":

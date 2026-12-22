@@ -2,8 +2,10 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { staticFile } from "remotion";
-import { isSoft, milky, toon } from "./mat";
+import { isSoft, toon } from "./mat";
 import { Clay, softSet, softShop, softTree } from "./soft";
+import { buildProp, hasProp } from "./props";
+import { SETS } from "./sets";
 import { NOINK } from "./vendor/ink";
 import { brick, cloudHD, cobble, ctex, grass, planks, rep, water } from "./vendor/paint";
 import { hash } from "./motion";
@@ -49,8 +51,14 @@ const inkHouse = (p: Prop) => shop(p.color ?? "#f2b35e", 3.4, 3.2, 2.6, 7);
 const chest = (c: string) => G(S(B(1.2, 0.55, 0.8, c, 0.04), 0, 0.28, 0), S(rot(mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 24, 1, false, 0, Math.PI), c), 0, 0, Math.PI / 2), 0, 0.55, 0), S(B(0.18, 0.24, 0.06, "#ffcb3d", 0.02), 0, 0.52, 0.41));
 
 const texCache = new Map<string, THREE.Texture>();
-export const preload = async (scenes: Scene[]) => { const all = new Set(scenes.flatMap((s) => [s.background, ...s.props.map((p) => p.src)]).filter(Boolean) as string[]); await Promise.all([...all].map(async (f) => { if (!texCache.has(f)) { const t = await new THREE.TextureLoader().loadAsync(staticFile(`assets/${f}`)); t.colorSpace = THREE.SRGBColorSpace; texCache.set(f, t); } })); };
-export const picture = (f: string) => texCache.get(f)!;
+export const preload = async (scenes: Scene[]) => { const all = new Set(scenes.flatMap((s) => [s.background, ...s.props.map((p) => p.src)]).filter(Boolean) as string[]); await Promise.all([...all].map(async (f) => { if (!texCache.has(f) && !videos.has(f)) { const t = await new THREE.TextureLoader().loadAsync(staticFile(`assets/${f}`)); t.colorSpace = THREE.SRGBColorSpace; texCache.set(f, t); } })); };
+export const picture = (f: string) => { const v = videos.get(f); return v ? v.tex : texCache.get(f)!; };
+/** a video in the scene is a row of numbered pictures that the compiler cut out beforehand, so any frame can be drawn in any order */
+type Clip = { n: number; fps: number; tex: THREE.Texture; now: number };
+const videos = new Map<string, Clip>(), frames = new Map<string, HTMLImageElement>();
+const frameOf = async (f: string, i: number) => { const k = `${f}|${i}`; let m = frames.get(k); if (!m) { m = new Image(); m.src = staticFile(`assets/_v/${f}/${String(i + 1).padStart(5, "0")}.jpg`); await m.decode(); frames.set(k, m); if (frames.size > 40) frames.delete(frames.keys().next().value!); } return m; };
+export const openVideos = async (v: Record<string, { n: number; fps: number }> = {}) => { for (const [f, d] of Object.entries(v)) if (!videos.has(f)) { const tex = new THREE.Texture(await frameOf(f, 0)); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true; videos.set(f, { ...d, tex, now: 0 }); } };
+export const seek = async (f: string, x: number, rate = 1, loop = true) => { const v = videos.get(f); if (!v) return; let i = Math.max(0, Math.floor(x * rate * v.fps + 1e-3)); i = loop ? i % v.n : Math.min(v.n - 1, i); if (i === v.now) return; v.tex.image = await frameOf(f, i); v.tex.needsUpdate = true; v.now = i; };
 
 const shape = (parts: Part[]) => G(...parts.map((q) => { const s = q.size, gl = q.glow ? 0.9 : 0, m: M = q.geo === "ball" ? O(s[0], q.color, gl) : q.geo === "cylinder" ? C(s[0], s[1] ?? s[0], s[2] ?? 1, q.color, 28, gl) : q.geo === "cone" ? mesh(new THREE.ConeGeometry(s[0], s[1] ?? 1, 28), q.color, gl) : q.geo === "torus" ? T(s[0], s[1] ?? 0.1, q.color) : B(s[0], s[1] ?? s[0], s[2] ?? s[0], q.color, 0.04, gl); const r = (q.turn ?? [0, 0, 0]).map((d) => (d * Math.PI) / 180); return S(rot(m, r[0], r[1], r[2]), ...(q.at ?? [0, 0, 0])); }));
 
@@ -79,9 +87,9 @@ export const makeProp = (p: Prop): Gr => {
     case "cookie": { const g = G(S(C(0.55, 0.55, 0.16, "#d99a4e", 32), 0, 0.08, 0)); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.13 * Math.sqrt(i * 1.35); g.add(S(O(0.06, "#4d2c1b"), Math.cos(a) * r, 0.16, Math.sin(a) * r)); } return g; }
     case "ball": return G(S(O(0.4, c ?? "#ff5a6e"), 0, 0.4, 0));
     case "tv": return G(S(B(1.8, 1.15, 0.2, "#26222b", 0.06), 0, 0.75, 0), S(panel(p.src ? picture(p.src) : textTex(p.text ?? "TV", 1.65, 1, c ?? "#36c5f0", "#fff"), 1.65, 1, true), 0, 0.75, 0.105), S(B(0.7, 0.2, 0.36, "#26222b"), 0, 0.1, 0));
-    case "image": { const t = picture(p.src!), i = t.image as HTMLImageElement, h = p.h ?? 1.6, w = p.w ?? (h * i.width) / i.height, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.1 })); m.castShadow = true; m.layers.set(NOINK); return G(S(m, 0, h / 2, 0)); }
+    case "image": case "video": { const t = picture(p.src!), i = t.image as HTMLImageElement, h = p.h ?? 1.6, w = p.w ?? (h * i.width) / i.height, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.1 })); m.castShadow = true; m.layers.set(NOINK); return G(S(m, 0, h / 2, 0)); }
   }
-  return new THREE.Group();
+  return hasProp(p.kind) ? buildProp(p) : new THREE.Group();
 };
 
 // ---------------------------------------------------------------- sets
@@ -97,28 +105,23 @@ const shop = (col: string, w: number, h: number, d: number, seed: number): Gr =>
   const front = toon("#ffffff", facade(col, w, h, seed)), side = toon(col), b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, side, side, front, side]); b.castShadow = b.receiveShadow = true;
   const aw = ["#e2453c", "#2f9e6b", "#3a78d8", "#f0862e"][seed % 4]; return G(S(b, 0, h / 2, 0), S(B(w + 0.16, 0.18, d + 0.16, "#fff3dd", 0.03), 0, h + 0.05, 0), S(rot(B(w - 0.2, 0.07, 0.95, aw, 0.02), 0.3), 0, 1.52, d / 2 + 0.42));
 };
-const PAL = { day: { top: "#2f8fe6", low: "#cfeeff", sun: "#fff1d6", sunI: 2.7, amb: "#b9c8ff", ambI: 1.35, card: "#ffffff" }, sunset: { top: "#6a4bb0", low: "#ffb36b", sun: "#ffb066", sunI: 2.9, amb: "#b590e0", ambI: 1.25, card: "#ffdcc0" }, night: { top: "#0c1238", low: "#33418a", sun: "#d3dbff", sunI: 2.0, amb: "#9da8ea", ambI: 1.5, card: "#b9c2ee" },  space: { top: "#0b0a2a", low: "#2b1a5e", sun: "#fff4e0", sunI: 2.6, amb: "#a9a2f0", ambI: 1.5, card: "#fbf6ff" } } as const;
-const SOFT = { day: { top: "#7cc4ff", low: "#fdf1e2", sun: "#fff0d8", sunI: 2.5, amb: "#dfeaff", ambI: 0.55 }, sunset: { top: "#9d8bea", low: "#ffc7a0", sun: "#ffc48a", sunI: 2.7, amb: "#e3c6ff", ambI: 0.55 }, night: { top: "#28306e", low: "#8a80d0", sun: "#cfd8ff", sunI: 1.5, amb: "#8f9bea", ambI: 0.6 }, space: { top: "#231f5c", low: "#6a58b8", sun: "#fff4e4", sunI: 2.5, amb: "#c7bcff", ambI: 0.5 } } as const;
-export const boxTint = (s: Scene) => { const p = SOFT[s.set === "space" ? "space" : s.time ?? "day"]; return s.time === "night" && s.set !== "space" ? { top: "#c4cdff", side: "#6f79c8", floor: "#6b6bb0" } : { top: p.sun, side: s.set === "space" ? "#8d7fe0" : p.top, floor: p.low }; };
-/** distance haze in the soft look: hides the horizon of a studio, gives streets and fields depth */
-export const haze = (s: Scene) => { if (s.background) return null; const set = s.set ?? "studio"; if (set === "studio") return new THREE.Fog(milky(s.color ?? "#ffcf8f").lerp(new THREE.Color("#fff"), 0.45), 10, 34); return set === "street" || set === "field" ? new THREE.Fog(SOFT[s.time ?? "day"].low, 22, 120) : null; };
-export type Look = { light: THREE.Color; sun: THREE.DirectionalLight };
+const CARD: Record<string, [string, string]> = { sunset: ["#ffdcc0", "#ffb36b"], golden: ["#ffdcc0", "#ffb36b"], night: ["#b9c2ee", "#33418a"], blue: ["#b9c2ee", "#e7a98f"] };
 
-export const makeSet = (s: Scene, root: THREE.Group): Look => {
-  const set = s.set ?? "studio", P = PAL[set === "space" ? "space" : s.time ?? "day"], studio = set === "studio", indoor = set === "room";
-  const sky = (top: string, low: string) => { const g = new THREE.SphereGeometry(140, 32, 24), c = new Float32Array(g.attributes.position.count * 3), a = new THREE.Color(low), b = new THREE.Color(top), q = new THREE.Color(); for (let i = 0; i < c.length / 3; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, g.attributes.position.getY(i) / 80))); q.toArray(c, i * 3); } g.setAttribute("color", new THREE.BufferAttribute(c, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.layers.set(NOINK); m.renderOrder = -10; root.add(m); };
+/** builds the place. Sky and light come from the light rig */
+export const makeSet = (s: Scene, root: THREE.Group, mood: string, dark: boolean) => {
+  const set = s.set ?? "studio", P = { card: CARD[mood]?.[0] ?? "#ffffff", low: CARD[mood]?.[1] ?? "#cfeeff" }, studio = set === "studio", indoor = set === "room";
   const ground = (t: THREE.Texture | null, c: string, n = 1, size = 200) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), toon(c, t ? rep(t, n, n) : undefined)); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; root.add(m); return m; };
   const plate = (w: number, d: number, x: number, z: number, y: number, m: THREE.Material) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), m); q.receiveShadow = true; root.add(S(q, x, y - 0.1, z)); };
   const clouds = (n: number) => { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 13), new THREE.MeshBasicMaterial({ map: cloudHD(i % 4), transparent: true, depthWrite: false, color: P.card, fog: false })); const a = -2.6 + (i / n) * 5.2; S(m, Math.sin(a) * 90, 24 + hash(i) * 26, -Math.cos(a) * 90); m.lookAt(0, 10, 0); m.layers.set(NOINK); m.renderOrder = -9; root.add(m); } };
-  const stars = () => { const g = new THREE.BufferGeometry(), v: number[] = []; for (let i = 0; i < 700; i++) { const a = hash(i) * 6.283, y = (set === "space" ? 2 : 1) * hash(i + 999) - (set === "space" ? 1 : 0), r = Math.sqrt(1 - Math.min(1, y * y)); v.push(Math.cos(a) * r * 130, y * 130, Math.sin(a) * r * 130); } g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: "#fff", size: 0.7, fog: false, depthWrite: false, transparent: true })); p.layers.set(NOINK); p.renderOrder = -9; root.add(p); };
-  const soft = isSoft(), Q = SOFT[set === "space" ? "space" : s.time ?? "day"];
+  if (SETS[set] && !s.background) { SETS[set](s, root, dark); return; }
+  const soft = isSoft();
   if (s.background) { const t = picture(s.background), i = t.image as HTMLImageElement, m = new THREE.Mesh(new THREE.PlaneGeometry((40 * i.width) / i.height, 40), new THREE.MeshBasicMaterial({ map: t, depthWrite: false, fog: false })); m.layers.set(NOINK); m.renderOrder = -10; root.add(S(m, 0, 11, -28)); ground(null, s.color ?? "#d8cdbd"); }
-  else if (soft) { const c = s.color ?? "#ffcf8f"; if (studio) sky("#" + milky(c).getHexString(), "#" + milky(c).lerp(new THREE.Color("#fff"), 0.45).getHexString()); else if (!indoor) sky(Q.top, Q.low); softSet(s, root); }
-  else if (studio) { const c = s.color ?? "#ffb84d"; sky(c, "#" + new THREE.Color(c).lerp(new THREE.Color("#fff"), 0.35).getHexString()); ground(null, c); }
-  else if (set === "space") { sky("#0b0a2a", "#2b1a5e"); stars(); const g = mesh(new THREE.SphereGeometry(30, 64, 48), s.color ?? "#c9c2d8"); root.add(S(g, 0, -30, 0)); for (let i = 0; i < 16; i++) { const a = hash(i) * 6.28, r = 3 + hash(i + 40) * 10, k = 0.3 + hash(i + 80); root.add(S(rot(C(k, k * 1.1, 0.12, "#a59dba"), 0, 0, 0), Math.cos(a) * r, Math.sqrt(900 - r * r) - 30, Math.sin(a) * r)); } root.add(S(O(5, "#5aa9e6"), 24, 26, -70)); }
+  else if (soft) softSet(s, root, dark);
+  else if (studio) { ground(null, s.color ?? "#ffb84d"); }
+  else if (set === "space") { const g = mesh(new THREE.SphereGeometry(30, 64, 48), s.color ?? "#c9c2d8"); root.add(S(g, 0, -30, 0)); for (let i = 0; i < 16; i++) { const a = hash(i) * 6.28, r = 3 + hash(i + 40) * 10, k = 0.3 + hash(i + 80); root.add(S(rot(C(k, k * 1.1, 0.12, "#a59dba"), 0, 0, 0), Math.cos(a) * r, Math.sqrt(900 - r * r) - 30, Math.sin(a) * r)); } root.add(S(O(5, "#5aa9e6"), 24, 26, -70)); }
   else if (indoor) { const wall = s.color ?? "#f0b27a"; ground(planks(), "#e2b07c", 40); for (const [w, x, z, r] of [[12, 0, -4, 0], [12, -5, 0, Math.PI / 2], [12, 5, 0, -Math.PI / 2]] as const) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 5.5), toon(wall)); m.receiveShadow = true; root.add(S(rot(m, 0, r), x, 2.75, z), S(rot(B(w, 0.25, 0.1, "#fff3dd"), 0, r), x, 0.12, z + (r ? 0 : 0.05))); } root.add(S(B(2.3, 1.9, 0.12, "#fff3dd"), -1.9, 2.5, -3.95), S(new THREE.Mesh(new THREE.PlaneGeometry(2, 1.6), new THREE.MeshBasicMaterial({ color: P.low })), -1.9, 2.5, -3.87), S(B(0.08, 1.6, 0.05, "#fff3dd"), -1.9, 2.5, -3.84), S(B(1.6, 0.1, 0.4, "#9a5f34"), 2.2, 2.2, -3.75)); ["#e2453c", "#3a78d8", "#2f9e6b", "#ffcb3d"].forEach((c, i) => root.add(S(B(0.16, 0.5 + hash(i) * 0.15, 0.28, c, 0.01), 1.7 + i * 0.2, 2.52, -3.74))); const rug = C(1.9, 1.9, 0.03, "#c8525c", 48); root.add(S(rug, 0, 0.015, 0.2)); }
   else {
-    sky(P.top, P.low); s.time === "night" ? stars() : clouds(9);
+    if (!dark && !["overcast", "storm", "fog"].includes(mood)) clouds(9);
     if (set === "beach") { ground(null, "#f4dba0"); const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 120), toon("#58c4e6", rep(water(), 26, 11))); root.add(S(rot(w, -Math.PI / 2), 0, 0.04, -68)); const foam = new THREE.Mesh(new THREE.PlaneGeometry(300, 0.7), new THREE.MeshBasicMaterial({ color: P.card })); root.add(S(rot(foam, -Math.PI / 2), 0, 0.05, -8.1)); for (const [x, z] of [[-4.2, -4], [5, -5.5], [-8, -6]]) root.add(S(rot(palm(), 0, x), x, 0, z)); for (let i = 0; i < 3; i++) { const h = O(6 + i * 2, "#5f9e7d"); h.scale.y = 0.7; root.add(S(h, -40 + i * 34, 0, -100)); } }
     else {
       ground(grass(), "#8fd069", 60);
@@ -132,8 +135,5 @@ export const makeSet = (s: Scene, root: THREE.Group): Look => {
       } else { for (let i = 0; i < 26; i++) { const a = (hash(i) - 0.5) * 3.4, r = 9 + hash(i + 50) * 26; root.add(S(tree(), Math.sin(a) * r, 0, -Math.cos(a) * r)); } for (let i = 0; i < 5; i++) { const h = O(16, "#7cc05f"); h.scale.y = 0.45; root.add(S(h, -60 + i * 30, -1, -80 - hash(i) * 10)); } for (let i = 0; i < 40; i++) { const a = hash(i + 200) * 6.28, r = 2.2 + hash(i + 300) * 9; root.add(S(O(0.06, ["#ff7d86", "#fff", "#ffd23f"][i % 3]), Math.cos(a) * r, 0.12, Math.sin(a) * r)); } }
     }
   }
-  const sun = new THREE.DirectionalLight(soft ? Q.sun : P.sun, soft ? Q.sunI : studio ? 2.2 : P.sunI); if (soft) { sun.shadow.radius = 5; sun.shadow.blurSamples = 8; } sun.position.set(5, 9, 7); sun.castShadow = true; sun.shadow.mapSize.setScalar(soft ? 1024 : 2048); const c = sun.shadow.camera; c.left = c.bottom = -11; c.right = c.top = 11; c.near = 0.5; c.far = 50; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
-  root.add(sun, sun.target, new THREE.HemisphereLight(soft ? Q.amb : P.amb, soft ? "#ffd9c4" : indoor ? "#d9a67a" : "#8d86a8", soft ? Q.ambI : studio || indoor ? 1.7 : P.ambI));
-  return { light: new THREE.Color(P.card), sun };
 };
 export { brick };

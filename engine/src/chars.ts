@@ -6,11 +6,14 @@ import { drawFace, FaceState } from "./face";
 import type { Cast } from "./types";
 import type { Pose } from "./motion";
 import { toon } from "./mat";
+import { look } from "./looks";
 import { SoftChar } from "./soft";
 
 export const INK = "#20131f";
 export interface Char { root: THREE.Object3D; height: number; update(p: Pose, f: FaceState, cam: THREE.Camera, light: THREE.Color): void }
 const dark = (c: string, k = 0.8) => "#" + new THREE.Color(c).multiplyScalar(k).getHexString();
+/** the two simpler bodies have no hands to pose: turn forward reaches into raised arms */
+const simple = (p: Pose): Pose => ({ ...p, armL: Math.max(p.armL, p.fwdL * 0.95), armR: Math.max(p.armR, p.fwdR * 0.95), squash: p.squash + p.crouch * 0.18, y: p.y });
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { g: c.getContext("2d")!, t }; };
 
 // ---------------------------------------------------------------- flat
@@ -25,7 +28,8 @@ export class FlatChar implements Char {
     this.mesh.position.y = (GY - CH / 2) / PX; this.mesh.castShadow = true; this.mesh.layers.set(NOINK);
     this.root.add(this.mesh); this.root.userData.base = s;
   }
-  update(p: Pose, f: FaceState, cam: THREE.Camera, light: THREE.Color) {
+  update(p0: Pose, f: FaceState, cam: THREE.Camera, light: THREE.Color) {
+    const p = simple(p0); if (p.lie) { p.tiltZ += p.lie * 1.5; this.root.position.y += p.lie * 0.2; }
     this.mat.color.copy(light);
     const cx = cam.position.x - p.x, cz = cam.position.z - p.z;
     this.root.rotation.set(0, Math.atan2(cx, cz), 0);
@@ -109,10 +113,11 @@ export class BlockChar implements Char {
     else if (hat === "antenna") { add(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.26), toon(INK)), 0, 0.86, 0); add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), toon(acc)), 0, 1.02, 0); }
     else if (hat !== "none") { add(box(0.88, 0.3, 0.78, 0.14, hair), 0, 0.69, -0.03); add(box(0.88, 0.42, 0.26, 0.1, hair), 0, 0.46, -0.27); if (hat === "bun") add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 14), toon(hair)), 0, 0.96, -0.12); if (hat === "band") add(box(0.9, 0.1, 0.8, 0.05, acc), 0, 0.6, 0); if (hat === "tuft") { const t = add(box(0.16, 0.22, 0.16, 0.06, hair), 0.06, 0.9, 0); t.rotation.z = -0.4; } }
   }
-  update(p: Pose, f: FaceState) {
-    this.root.rotation.set(p.tiltX, (p.rot * Math.PI) / 180, p.tiltZ, "YXZ");
+  update(p0: Pose, f: FaceState) {
+    const p = simple(p0); this.hips.position.y = -p.sit * 0.22; this.legs.forEach((l) => (l.position.y = 0.42 - p.sit * 0.22));
+    this.root.rotation.set(p.tiltX - p.lie * 1.45, (p.rot * Math.PI) / 180, p.tiltZ, "YXZ");
     this.root.scale.multiply(new THREE.Vector3(1 + p.squash * 0.6, 1 - p.squash, 1 + p.squash * 0.6));
-    this.legs[0].rotation.x = Math.sin(p.legs) * p.stride * 0.95; this.legs[1].rotation.x = -Math.sin(p.legs) * p.stride * 0.95;
+    this.legs[0].rotation.x = Math.sin(p.legs) * p.stride * 0.95 - p.sit * 1.45; this.legs[1].rotation.x = -Math.sin(p.legs) * p.stride * 0.95 - p.sit * 1.45;
     // small swings go front to back, big raises go out to the side
     [p.armL, p.armR].forEach((a, i) => { const s = i ? 1 : -1, big = Math.max(0, a - 0.9); this.arms[i].rotation.set(big ? -0.25 : -a * 0.9, 0, s * (0.1 + (big ? a : 0))); this.fore[i].rotation.set(i ? -p.elbow * 1.2 : 0, 0, 0); });
     if (p.elbow > 0.8) { this.arms[1].rotation.set(-1.15, 0, -0.35); this.fore[1].rotation.set(-1.75, 0, 0); }
@@ -120,4 +125,4 @@ export class BlockChar implements Char {
     const g = this.c.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 512, 512); g.translate(256, 250); g.scale(4.1, 4.1); drawFace(g, f); this.c.t.needsUpdate = true;
   }
 }
-export const makeChar = (c: Cast): Char => (c.style === "block" ? new BlockChar(c) : c.style === "flat" ? new FlatChar(c) : new SoftChar(c));
+export const makeChar = (c: Cast): Char => { const k = c.style ?? (c.species ? "soft" : look().cast); return k === "block" ? new BlockChar(c) : k === "flat" ? new FlatChar(c) : new SoftChar(c); };

@@ -9,3 +9,7 @@ sounds/*
 !sounds/README.md
 *-analysis/
 sounds-demo.wav
+
+parts/
+covers/
+voices-demo/

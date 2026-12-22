@@ -3,6 +3,8 @@
   paradee     Thai, free, any CPU, nothing extra to download. THE DEFAULT for Thai. Apache-2.0 (PyThaiTTS).
   voxcpm      VoxCPM2 on this computer. Free, Apache-2.0, 30 languages incl. Thai. Needs a decent GPU.
   elevenlabs  ElevenLabs API. Needs ELEVENLABS_API_KEY. Returns exact character times.
+  kokoro      Free, any CPU, Apache-2.0. 28 English voices (US, UK) and 8 Chinese. Downloads 130 MB once.
+  piper       Free, any CPU, about 35 languages, one voice per download. The licence differs per voice and is printed.
   mms         Meta MMS Thai on CPU. DRAFTS ONLY: the weights are CC-BY-NC 4.0 (non-commercial).
   file        Your own recordings: voice/<scene>_<line>.wav
   silent      No voice. Estimates the timing so you can check pictures without any model.
@@ -110,11 +112,67 @@ def _elevenlabs(text, cfg, _):
     return x, sr, times
 
 
+KOKORO = "kokoro-int8-multi-lang-v1_0"
+KOKORO_URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/{KOKORO}.tar.bz2"
+KOKORO_VOICES = {n: i for i, n in enumerate(
+    "af_alloy af_aoede af_bella af_heart af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa "
+    "bf_alice bf_emma bf_isabella bf_lily bm_daniel bm_fable bm_george bm_lewis".split())} | {n: 45 + i for i, n in enumerate("zf_xiaobei zf_xiaoni zf_xiaoxiao zf_xiaoyi zm_yunjian zm_yunxi zm_yunxia zm_yunyang".split())}
+
+
+def _fetch(url, name, size):
+    d = HOME / "models" / name
+    if not (d / ".done").is_file():
+        print(f"  downloading {name} once ({size})..."); d.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, tarfile.open(fileobj=r, mode="r|bz2") as t:
+                t.extractall(d.parent, filter="data")
+        except urllib.error.HTTPError as e:
+            raise VoiceError(f"{name} is not in the list of voices (error {e.code}). See references/voice.md for how names are built.") from e
+        (d / ".done").touch()
+    return d
+
+
+def _sherpa():
+    try:
+        import sherpa_onnx as S; return S
+    except ImportError as e:
+        raise VoiceError("This voice needs: pip install \"sherpa-onnx<2\"") from e
+
+
+def _samples(a, text):
+    if not len(a.samples):
+        raise VoiceError(f"this voice could not read: {text}")
+    return np.asarray(a.samples, np.float32), a.sample_rate, None
+
+
+def _piper(text, cfg, _):
+    S = _sherpa(); name = cfg.get("voice_id", "en_US-ryan-medium")
+    if name not in _cache:
+        d = _fetch(f"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-{name}.tar.bz2", f"vits-piper-{name}", "about 65 MB")
+        card = next(iter(d.glob("MODEL_CARD*")), None); lic = [ln.strip(" *-") for ln in card.read_text(encoding="utf-8", errors="replace").splitlines() if "licen" in ln.lower()] if card else []
+        print(f"  {name}: {lic[0] if lic else 'no licence stated in its model card'}  <- check this before earning money with it")
+        v = S.OfflineTtsVitsModelConfig(model=str(next(d.glob("*.onnx"))), tokens=str(d / "tokens.txt"), data_dir=str(d / "espeak-ng-data"))
+        _cache[name] = S.OfflineTts(S.OfflineTtsConfig(model=S.OfflineTtsModelConfig(vits=v, num_threads=2)))
+    return _samples(_cache[name].generate(text, sid=int(cfg.get("speaker", 0)), speed=float(cfg.get("speed", 1.0))), text)
+
+
+def _kokoro(text, cfg, _):
+    S = _sherpa(); name = cfg.get("voice_id", "am_michael")
+    if name not in KOKORO_VOICES:
+        raise VoiceError(f"no Kokoro voice '{name}'. Choose: {', '.join(KOKORO_VOICES)}. For other languages use the piper provider.")
+    gb = name[0] == "b"; key = "kokoro-gb" if gb else "kokoro"
+    if key not in _cache:
+        d = _fetch(KOKORO_URL, KOKORO, "130 MB"); f = lambda n: str(d / n)
+        k = S.OfflineTtsKokoroModelConfig(model=f("model.int8.onnx"), voices=f("voices.bin"), tokens=f("tokens.txt"), data_dir=f("espeak-ng-data"), dict_dir=f("dict"), lexicon=f("lexicon-gb-en.txt" if gb else "lexicon-us-en.txt") + "," + f("lexicon-zh.txt"))
+        _cache[key] = S.OfflineTts(S.OfflineTtsConfig(model=S.OfflineTtsModelConfig(kokoro=k, num_threads=2)))
+    return _samples(_cache[key].generate(text, sid=KOKORO_VOICES[name], speed=float(cfg.get("speed", 1.0))), text)
+
+
 def _mms(text, cfg, _):
     try:
         import sherpa_onnx
     except ImportError as e:
-        raise VoiceError("The draft voice needs: pip install sherpa-onnx") from e
+        raise VoiceError("The draft voice needs: pip install \"sherpa-onnx<2\"") from e
     d = HOME / "models/vits-mms-tha"
     if not (d / "model.onnx").is_file():
         print("  downloading the draft Thai voice (non-commercial licence)...")
@@ -145,7 +203,7 @@ def _silent(text, cfg, _):
     return np.zeros(int(48000 * max(0.5, weight(text) * 0.2)), np.float32), 48000, None
 
 
-PROVIDERS = {"paradee": _paradee, "voxcpm": _voxcpm, "elevenlabs": _elevenlabs, "mms": _mms, "file": _file, "silent": _silent}
+PROVIDERS = {"paradee": _paradee, "kokoro": _kokoro, "piper": _piper, "voxcpm": _voxcpm, "elevenlabs": _elevenlabs, "mms": _mms, "file": _file, "silent": _silent}
 
 
 def say(text, cfg, slot):

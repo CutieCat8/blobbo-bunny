@@ -1,0 +1,33 @@
+name: test
+on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, macos-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env: { PYTHONUTF8: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: engine/package-lock.json }
+      - name: ffmpeg
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; elif [ "$RUNNER_OS" = macOS ]; then brew install --quiet ffmpeg; else choco install ffmpeg -y --no-progress; fi
+      - run: pip install -r requirements.txt
+      - run: npm ci --prefix engine
+      - run: npm run check --prefix engine
+      - run: python -m unittest discover tests
+      - run: python tools/bb.py doctor
+      - name: one film from start to finish
+        shell: bash
+        run: |
+          python tools/bb.py new demo
+          python tools/bb.py build demo
+          python tools/bb.py audit demo
+          BB_FAST=1 python tools/bb.py stills demo 1 9.5 --scale 0.3
+      - uses: actions/upload-artifact@v4
+        with: { name: pictures-${{ matrix.os }}, path: demo/build/sheet.jpg }

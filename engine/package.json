@@ -1,29 +1,36 @@
 {
   "name": "blobbo-bunny-engine",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@fontsource/jetbrains-mono": "5.3.1",
     "@fontsource/kanit": "5.3.1",
     "@react-three/fiber": "9.1.2",
     "@react-three/postprocessing": "3.0.4",
     "@remotion/bundler": "4.0.290",
     "@remotion/renderer": "4.0.290",
     "@remotion/three": "4.0.290",
+    "d3-geo": "3.1.1",
     "n8ao": "^2.1.2",
     "postprocessing": "6.37.2",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "remotion": "4.0.290",
-    "three": "0.175.0"
+    "three": "0.175.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
   },
   "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
     "@types/react": "19.1.12",
     "@types/three": "0.175.0",
+    "@types/topojson-client": "^3.1.5",
     "typescript": "5.9.2"
   }
 }

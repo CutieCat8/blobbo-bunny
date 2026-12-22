@@ -102,6 +102,9 @@ SFX = {
     "wind": lambda r: G.breeze(5, r), "drum_hit": lambda r: I.timpani(65, .9, r), "cymbal": lambda r: I.cymbal(.7, r), "snare": lambda r: I.snare(.8, r),
 }
 
+from moresounds import MORE
+SFX.update(MORE)
+
 
 def _pad(x, n):
     x = x if x.ndim == 1 else x.mean(-1 if x.shape[-1] == 2 else 0)
@@ -139,7 +142,18 @@ MOODS = {
     "epic": (96, 50, [(0, 3, 7), (-4, 0, 3), (3, 7, 10), (-2, 2, 5)], "brass", .45),
     "chill": (78, 60, [(0, 4, 7, 11), (-3, 0, 4, 7), (5, 9, 12, 16), (-5, -1, 2, 5)], "vibes", .45),
     "chase": (148, 57, [(0, 3, 7), (0, 3, 7), (-4, 0, 3), (-2, 2, 5)], "pluck", .95),
+    "lofi": (74, 58, [(0, 3, 7, 10), (5, 8, 12, 15), (-2, 2, 5, 9), (3, 7, 10, 14)], "vibes", .4),
+    "spooky": (70, 53, [(0, 3, 6), (-1, 2, 5), (0, 3, 6), (1, 4, 8)], "musicbox", .35),
+    "heroic": (124, 53, [(0, 4, 7), (5, 9, 12), (7, 11, 14), (0, 4, 7)], "brass", .6),
+    "sad": (62, 57, [(0, 3, 7), (-4, 0, 3), (-7, -4, 0), (-5, -1, 2)], "vibes", .35),
+    "thai": (96, 60, [(0, 2, 7), (2, 4, 9), (-3, 0, 4), (0, 4, 7)], "ranat", .85),
+    "synthwave": (104, 57, [(0, 3, 7), (-4, 0, 3), (3, 7, 10), (-2, 2, 5)], "synth", .9),
+    "corporate": (110, 60, [(0, 4, 7), (-5, -1, 2), (-3, 0, 4), (5, 9, 12)], "glock", .7),
+    "circus": (132, 60, [(0, 4, 7), (7, 11, 14), (0, 4, 7), (5, 9, 12)], "whistle", .8),
+    "arcade": (150, 60, [(0, 4, 7), (-3, 0, 4), (5, 9, 12), (7, 11, 14)], "square", .95),
+    "lullaby": (66, 65, [(0, 4, 7), (5, 9, 12), (0, 4, 7), (7, 11, 14)], "musicbox", .55),
 }
+DRUMS = ("playful", "chase", "epic", "heroic", "synthwave", "arcade", "circus", "corporate", "lofi")
 
 
 def music(mood, dur, seed=1):
@@ -160,7 +174,9 @@ def music(mood, dur, seed=1):
         if k not in cache:
             f = I.m2f(m)
             cache[k] = {"pluck": lambda: I.pluck(f, .7, r), "musicbox": lambda: I.musicbox(f, .6, r), "vibes": lambda: I.vibes(f, .6, r),
-                        "brass": lambda: I.brass(f, d, .8, r, "tuba"), "bass": lambda: I.pluck(f, .9, r, 1.1, .2)}[kind]()
+                        "brass": lambda: I.brass(f, d, .8, r, "tuba"), "bass": lambda: I.pluck(f, .9, r, 1.1, .2), "glock": lambda: I.glock(f * 2, .5, r), "ranat": lambda: modal(.6, [(f, 1, .12), (f * 3.9, .22, .03)], r),
+                        "synth": lambda: lp(sum(np.sign(np.sin(2 * np.pi * f * q * tt(.5))) for q in (1, 1.006, .5)), 1800) * np.exp(-tt(.5) / .16) * .3, "square": lambda: lp(np.sign(np.sin(2 * np.pi * f * 2 * tt(.22))), 6000) * np.exp(-tt(.22) / .09) * .35,
+                        "whistle": lambda: np.sin(phase(f * 2 * (1 + .006 * np.sin(2 * np.pi * 6 * tt(.4))))) * fades(np.ones(ns(.4)), .02, .15) * .5}[kind]()
         return cache[k]
     pads, bar = {}, 0
     while bar * 4 * beat < dur:
@@ -168,16 +184,16 @@ def music(mood, dur, seed=1):
         if bar % 4 not in pads:
             pads[bar % 4] = I.pad([I.m2f(root + n) for n in c], 4 * beat, .5, r)
         put(pads[bar % 4], t0, .16)
-        for b in ((0, 2) if mood != "chase" else (0, 1, 2, 3)):
+        for b in ((0, 1, 2, 3) if mood in ("chase", "synthwave", "arcade") else (0, 2)):
             put(note("bass", root - 24 + c[0] % 12), t0 + b * beat, .5)
         for k in range(8):
             if rhythm[(bar // 2) % 2][k]:
                 s = steps[(bar // 2) % 2][k]; m = root + 12 * (lead != "brass") + c[s % len(c)] + 12 * (s >= len(c))
                 put(note(lead, m, beat * .45), t0 + k * beat / 2, .34, .25 if k % 2 else -.25)
-        if mood in ("playful", "chase", "epic"):
+        if mood in DRUMS:
             for b in (1, 3):
                 put(I.snare(.35, r), t0 + b * beat, .16)
-        if mood in ("epic", "chase") and bar % 2 == 0:
+        if mood in ("epic", "chase", "heroic") and bar % 2 == 0:
             put(I.timpani(I.m2f(38), .7, r), t0, .4)
         bar += 1
     out = out[: ns(dur)]
