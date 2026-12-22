@@ -8,7 +8,7 @@ export type Cast = {
 export type Actor = { id: string; at?: number[]; face?: number; mood?: Mood; scale?: number; do: Do[]; hold?: string; seat?: number };
 export type Part = { geo: "box" | "ball" | "cylinder" | "cone" | "torus"; size: number[]; at?: V3; turn?: V3; color: string; glow?: boolean };
 export type Prop = { id?: string; kind: string; at?: number[]; face?: number; scale?: number; color?: string; text?: string; src?: string; parts?: Part[]; do: Do[]; w?: number; h?: number; start?: number; rate?: number; loop?: boolean; body?: unknown; hang?: string };
-export type CamKey = { at: number; shot?: string; on?: string | V3; angle?: number; move?: string; amount?: number; glide?: number; roll?: number; dist?: number; height?: number; blur?: number; ease?: "smooth" | "snap" | "whip" | "linear"; lens?: number; path?: number[][]; focus?: string | V3; with?: string };
+export type CamKey = { at: number; shot?: string; on?: string | V3; angle?: number; move?: string; amount?: number; glide?: number; roll?: number; dist?: number; height?: number; blur?: number; ease?: "smooth" | "snap" | "whip" | "linear"; lens?: number; path?: number[][]; focus?: string | V3; with?: string; shift?: number; lift?: number };
 export type Weather = { kind: string; amount?: number; wind?: number; size?: number; color?: string; at?: number; until?: number };
 /** what the physics run wrote: one row of [x y z qx qy qz qw] per frame for every body */
 export type Baked = { step: number; bodies: { prop?: number; piece?: { size: number[]; color: string; n: number }; rope?: number[]; from: number; gone?: number; p: number[] }[]; hits: { t: number; k: number; kind: string }[] };

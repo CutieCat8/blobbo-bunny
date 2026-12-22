@@ -309,9 +309,13 @@ def cover(a):
     """three layouts of the same moment: people choose the cover before they choose the video"""
     tl = _tl(a.folder); s = tl["scenes"][0]; t = a.at if a.at is not None else min(s["a"] + .8, s["b"] - .1); f = Path(a.folder) / "build/public/timeline.json"; keep = f.read_text(encoding="utf-8"); out = Path(a.folder) / "covers"; out.mkdir(exist_ok=True); W, H = {"9:16": (1080, 1920), "16:9": (1920, 1080), "1:1": (1080, 1080)}[a.shape]; files = []
     try:
-        for i, g in enumerate(({"kind": "title", "text": a.text, "y": 20}, {"kind": "big", "text": a.text, "y": 78, "tilt": -5}, {"kind": "tape", "text": a.text.replace("\n", " "), "y": 72})):
-            d = json.loads(keep); d.update(w=W, h=H, caps=[]); q = next(x for x in d["scenes"] if x["a"] <= t < x["b"]); q["show"] = [{**g, "at": t - 3, "until": t + 3}]; cam = [c for c in q["camera"] if c["at"] <= t][-1:]
-            if a.shot and cam: cam[0].update(shot=a.shot)
+        wide, one = W > H, a.text.replace("\\n", "\n"); flat = one.replace("\n", " "); fit = lambda t, most, room: round(min(most, room / max(2.5, max(len(re.sub(r"[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]", "", q)) for q in t.split("\n")) * .62)))
+        for i, (g, near, shift, lift) in enumerate((
+                ({"kind": "title", "text": one, "x": 27 if wide else 50, "y": 46 if wide else 17, "w": 52 if wide else 94, "size": fit(one, 300 if wide else 230, 900 if wide else 1000)}, .62 if wide else .74, -.85 if wide else 0, 0 if wide else .32),
+                ({"kind": "big", "text": one, "x": 73 if wide else 50, "y": 50 if wide else 80, "w": 52 if wide else 96, "size": fit(one, 330 if wide else 300, 900 if wide else 1000), "tilt": -5}, .6 if wide else .74, .85 if wide else 0, 0 if wide else -.3),
+                ({"kind": "tape", "text": flat, "y": 80 if wide else 74, "scale": 1.7}, .58 if wide else .74, 0, -.12))):
+            d = json.loads(keep); d.update(w=W, h=H, caps=[]); q = next(x for x in d["scenes"] if x["a"] <= t < x["b"]); q["show"] = [{**g, "at": t - 3, "until": t + 3}]; c = dict(([c for c in q["camera"] if c["at"] <= t] or [{}])[-1]); base = {"extreme": 1.75, "macro": 2.1, "close": 2.9, "medium": 4.3, "wide": 11, "establishing": 17, "low": 3.6, "hero": 3.4, "two": 5}.get(c.get("shot"), 6.2)
+            q["camera"] = [{**c, "at": q["a"], "move": "none", "shot": a.shot or "full", "dist": max(2.0, c.get("dist", base) * near), "shift": shift, "lift": lift, "height": c.get("height", .75)}]
             d["look"].pop("quality", None); f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
             if _render(a.folder, "stills", str(int(t * tl["fps"])), "1", fast=a.draft): return 1
             o = out / f"cover-{i + 1}.jpg"; shutil.move(Path(a.folder) / f"build/stills/{int(t * tl['fps']):05}.jpg", o); files.append(o)

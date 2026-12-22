@@ -19,7 +19,7 @@ export const LOOKS: Record<string, LookDef> = {
   // stop motion: fingerprints, two frames per pose, a little wobble
   clay: { geo: "clay", surface: "clay", cast: "soft", ao: 3, env: 0.8, bump: 0.4, bumpSize: 9, stain: 0.09, tone: "neutral", twos: 3, milk: 0.55, grade: { vignette: 0.25, contrast: 1.04 }, caption: plum },
   // physically based, film tone curve
-  real: { geo: "clay", surface: "real", cast: "soft", ao: 3.2, env: 1, bump: 0.025, bumpSize: 42, stain: 0.1, tone: "aces", milk: 0, bloom: [0.16, 0.97], grade: { vignette: 0.35, grain: 0.02, contrast: 1.06, sat: 1.12 }, caption: { stroke: "#111318", w: 0.12 } },
+  real: { geo: "clay", surface: "real", cast: "soft", ao: 3.2, env: 1, bump: 0.025, bumpSize: 42, stain: 0.1, tone: "aces", milk: 0, bloom: [0.16, 0.97], grade: { vignette: 0.35, grain: 0.02, contrast: 1.16, sat: 1.3 }, caption: { stroke: "#111318", w: 0.12 } },
   lowpoly: { geo: "clay", surface: "facet", cast: "block", ao: 2, env: 0.9, tone: "neutral", milk: 0.4, caption: { stroke: "#23304a", w: 0.14 } },
   // cut paper: matte fibre, hard little shadows, no gloss
   paper: { geo: "clay", surface: "paper", cast: "flat", ao: 3.4, env: 0.95, bump: 0.05, bumpSize: 60, stain: 0.05, tone: "none", twos: 2, milk: 0.7, grade: { paper: 0.7, sat: 0.92 }, caption: { stroke: "#fff8ea", w: 0.16 } },

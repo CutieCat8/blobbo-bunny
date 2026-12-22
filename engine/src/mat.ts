@@ -40,3 +40,15 @@ export const toon = (color: string, map?: THREE.Texture, glow = 0, gloss = 0.22)
   if (!m) cache.set(k, (m = paintMat({ color: map ? new THREE.Color(color) : milky(color), map, glow, gloss })));
   return m;
 };
+
+/** low-poly looks need shapes with few faces, not only flat shading: rebuild round shapes with fewer steps */
+export const coarse = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
+  if (look().surface !== "facet") return g; const p = (g as unknown as { parameters?: Record<string, number> & { points?: THREE.Vector2[] } }).parameters; if (!p) return g;
+  if (g.type === "SphereGeometry") return new THREE.SphereGeometry(p.radius, Math.max(3, Math.min(p.widthSegments, p.radius > 0.3 ? 11 : p.radius > 0.1 ? 8 : 6)), Math.max(3, Math.min(p.heightSegments, p.radius > 0.3 ? 8 : 5)), p.phiStart, p.phiLength, p.thetaStart, p.thetaLength);
+  if (g.type === "CapsuleGeometry") return new THREE.CapsuleGeometry(p.radius, p.length ?? p.height, 2, 7);
+  if (g.type === "CylinderGeometry") return new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, Math.min(p.radialSegments, 8), 1, !!p.openEnded, p.thetaStart, p.thetaLength);
+  if (g.type === "ConeGeometry") return new THREE.ConeGeometry(p.radius, p.height, Math.min(p.radialSegments, 7));
+  if (g.type === "TorusGeometry") return new THREE.TorusGeometry(p.radius, p.tube, 5, 12, p.arc);
+  if (g.type === "LatheGeometry") return new THREE.LatheGeometry(p.points!.filter((_, i, a) => i % 5 === 0 || i === a.length - 1), 9);
+  return g;
+};

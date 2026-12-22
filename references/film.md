@@ -113,7 +113,7 @@ Give a prop a `body` and it falls, rolls, stacks and collides. Impacts make thei
 - `move`: push (default), pull, orbit, rise, sink, left, right, crane, spiral, handheld, dollyzoom, crash, tilt, pan, track, breathe, none; `fly` with `"path": [[x,y,z], ...]`. `amount` scales it.
 - `glide`: seconds to travel from the shot before. `ease`: smooth, snap, whip, linear. Without either: a cut.
 - `on`: an id or `[x, y, z]`; left out, it follows whoever speaks. `angle` walks around the subject: 10-25 is livelier than 0.
-- `lens` in mm (18 wide ... 85 long), `focus` (id to keep sharp), `dist`, `height`, `roll`, `blur`.
+- `lens` in mm (18 wide ... 85 long), `focus` (id to keep sharp), `dist`, `height`, `roll`, `blur`, `shift` and `lift` (metres to slide the whole camera sideways or tilt it up, to make room for text).
 
 ### fx and sfx
 `fx`: explosion, smoke, fire, sparks, splash, dust, poof, magic, sparkles, confetti, hearts, coins, notes, bubbles, rain, shock (ring on the ground), lightning, speedlines, flash, shake. Keys: `at`, `dur`, `on`, `size`, `color`.

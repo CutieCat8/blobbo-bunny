@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { staticFile } from "remotion";
-import { isSoft, toon } from "./mat";
+import { coarse, isSoft, toon } from "./mat";
 import { Clay, softSet, softShop, softTree } from "./soft";
 import { buildProp, hasProp } from "./props";
 import { SETS } from "./sets";
@@ -13,7 +13,7 @@ import type { Part, Prop, Scene } from "./types";
 
 type M = THREE.Mesh; type Gr = THREE.Group;
 const S = <T extends THREE.Object3D>(o: T, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); return o; };
-const mesh = (g: THREE.BufferGeometry, c: string | THREE.Material, glow = 0) => { const m = new THREE.Mesh(g, typeof c === "string" ? toon(c, undefined, glow) : c); m.castShadow = m.receiveShadow = true; return m; };
+const mesh = (g: THREE.BufferGeometry, c: string | THREE.Material, glow = 0) => { const m = new THREE.Mesh(coarse(g), typeof c === "string" ? toon(c, undefined, glow) : c); m.castShadow = m.receiveShadow = true; return m; };
 const B = (w: number, h: number, d: number, c: string | THREE.Material, r0 = 0.03, glow = 0) => { const r = isSoft() ? Math.max(0.03, r0 * 1.7) : r0; return mesh(r ? new RoundedBoxGeometry(w, h, d, isSoft() ? 5 : 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)) : new THREE.BoxGeometry(w, h, d), c, glow); };
 const C = (r0: number, r1: number, h: number, c: string, n = 24, glow = 0) => mesh(new THREE.CylinderGeometry(r0, r1, h, n), c, glow);
 const O = (r: number, c: string, glow = 0) => mesh(new THREE.SphereGeometry(r, 28, 20), c, glow);

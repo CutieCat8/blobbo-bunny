@@ -29,7 +29,7 @@ export class FlatChar implements Char {
     this.root.add(this.mesh); this.root.userData.base = s;
   }
   update(p0: Pose, f: FaceState, cam: THREE.Camera, light: THREE.Color) {
-    const p = simple(p0); if (p.lie) { p.tiltZ += p.lie * 1.5; this.root.position.y += p.lie * 0.2; }
+    const p = simple(p0); if (p.lie) { p.tiltZ += p.lie * 1.5; this.root.position.y += p.lie * 0.2; } this.root.position.y -= p.sit * 0.24;
     this.mat.color.copy(light);
     const cx = cam.position.x - p.x, cz = cam.position.z - p.z;
     this.root.rotation.set(0, Math.atan2(cx, cz), 0);

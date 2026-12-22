@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { drawFace, FaceState } from "./face";
-import { milky, paintMat, toon } from "./mat";
+import { coarse, milky, paintMat, toon } from "./mat";
 import { hash, Pose } from "./motion";
 import type { Cast, Scene } from "./types";
 
@@ -14,7 +14,7 @@ const rbox = (w: number, h: number, d: number, r: number) => new RoundedBoxGeome
 export class Clay {
   private g: THREE.BufferGeometry[] = [];
   add(geo: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s: number | [number, number, number] = 1) {
-    const q = weld(geo), sc = typeof s === "number" ? new THREE.Vector3(s, s, s) : new THREE.Vector3(...s);
+    const q = weld(coarse(geo)), sc = typeof s === "number" ? new THREE.Vector3(s, s, s) : new THREE.Vector3(...s);
     q.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), sc));
     if (sc.x * sc.y * sc.z < 0 && q.index) q.index.array.reverse();
     const c = milky(color), n = q.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); q.setAttribute("color", new THREE.BufferAttribute(a, 3)); this.g.push(q); return this;
@@ -29,7 +29,7 @@ export class Clay {
 
 // ---------------------------------------------------------------- characters
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { g: c.getContext("2d")!, t }; };
-const M = (g: THREE.BufferGeometry, c: string, gloss = 0.22) => { const m = new THREE.Mesh(g, toon(c, undefined, 0, gloss)); m.castShadow = m.receiveShadow = true; return m; };
+const M = (g: THREE.BufferGeometry, c: string, gloss = 0.22) => { const m = new THREE.Mesh(coarse(g), toon(c, undefined, 0, gloss)); m.castShadow = m.receiveShadow = true; return m; };
 const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); return o; };
 const lathe = (pts: number[][]) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map((p) => new THREE.Vector2(p[0], p[1]))).getPoints(40).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)), 40);
 const R = 0.43; // head radius
