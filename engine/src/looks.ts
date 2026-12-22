@@ -32,7 +32,7 @@ export const LOOKS: Record<string, LookDef> = {
   sketch: { geo: "clay", surface: "flat", cast: "flat", ink: { color: "#3b3a44", near: 4.5, far: 2.6 }, env: 0, tone: "none", twos: 3, milk: 0.6, grade: { hatch: 0.75, paper: 0.8, sat: 0.55, lift: 0.36 }, caption: { stroke: "#fffdf6", w: 0.18 } },
   // thick brush strokes
   paint: { geo: "clay", surface: "clay", cast: "soft", ao: 2, env: 0.9, stain: 0.3, tone: "neutral", milk: 0.3, paint: 5, twos: 2, grade: { sat: 1.22, paper: 0.35, contrast: 1.05 }, caption: plum },
-  noir: { geo: "clay", surface: "real", cast: "soft", ao: 3.5, env: 0.5, stain: 0.1, tone: "aces", milk: 0, light: "noir", bloom: [0.4, 0.75], grade: { mono: 1, grain: 0.07, contrast: 1.22, vignette: 0.7 }, caption: { stroke: "#000", w: 0.12 } },
+  noir: { geo: "clay", surface: "real", cast: "soft", ao: 3.5, env: 0.5, stain: 0.1, tone: "aces", milk: 0, light: "noir", bloom: [0.22, 0.88], grade: { mono: 1, grain: 0.055, contrast: 1.1, vignette: 0.7 }, caption: { stroke: "#000", w: 0.12 } },
   neon: { geo: "clay", surface: "glow", cast: "soft", env: 0.35, tone: "neutral", milk: 0, light: "neon", bloom: [1.25, 0.35], grade: { chroma: 0.6, vignette: 0.45, sat: 1.15 }, caption: { stroke: "#12062e", w: 0.14 } },
   pixel: { geo: "clay", surface: "flat", cast: "block", ink: { color: "#1a1730", near: 7, far: 4 }, env: 0, tone: "none", milk: 0, pixel: 6, twos: 3, grade: { levels: 9, sat: 1.15 }, caption: { stroke: "#1a1730", w: 0.2 } },
   // white lines on engineering blue
@@ -49,6 +49,8 @@ export const look = () => current; export const lookName = () => name;
 // ------------------------------------------------------------------ finish: one shader does every print and lens effect
 const gradeFrag = /* glsl */ `
 uniform float sat, contrast, vignette, grain, halftone, hatch, levels, paper, mono, scan, chroma, lift, seed; uniform vec3 tint;
+// whole-number noise: the usual fract() trick draws stripes once the clock runs for a few seconds
+float noise3(vec2 p) { uvec3 v = uvec3(uint(p.x), uint(p.y), floatBitsToUint(seed)) * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; return float(v.x >> 8u) / 16777216.; }
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
@@ -63,7 +65,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   if (hatch > 0.) { float w = vn(p / 26.) * 5.; float a = smoothstep(.55, .95, sin((p.x + p.y) * .42 + w) * .5 + .5), b = smoothstep(.55, .95, sin((p.x - p.y) * .42 + w) * .5 + .5); float k = a * smoothstep(.78, .5, l) + b * smoothstep(.56, .32, l); c = mix(c, c * .52, clamp(k, 0., 1.) * hatch * (.6 + .4 * vn(p / 3.))); }
   if (paper > 0.) { float f = vn(p / 2.3) * .5 + vn(p / vec2(9., 2.6)) * .3 + vn(p / 70.) * .2; c *= 1. - paper * .17 * (1. - f) ; c += paper * .03 * f; }
   if (scan > 0.) { c *= 1. - scan * .22 * (sin(p.y * 1.57) * .5 + .5); c += scan * .05 * smoothstep(.02, .0, abs(fract(uv.y - seed * .004) - .5)); }
-  if (grain > 0.) c += (h21(floor(p / 1.6) + seed * 17.) - .5) * grain * 2.;
+  if (grain > 0.) c += (noise3(floor(p / 1.6)) - .5) * grain * 2.;
   vec2 v = (uv - .5) * vec2(resolution.x / resolution.y, 1.) * 1.35; c *= 1. - vignette * smoothstep(.25, 1.05, length(v));
   outputColor = vec4(pow(clamp(c, 0., 1.), vec3(2.2)), inputColor.a);
 }`;
