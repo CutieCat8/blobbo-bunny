@@ -23,7 +23,7 @@ Pictures from outside models (your own key)
   bb.py gen <folder> "prompt" --provider openai|gemini|fal|replicate|sdwebui|comfyui [--video]
 
 Learn from a clip
-  bb.py analyze <video>                shots, camera moves, colours, loudness, beat, words -> report.html
+  bb.py analyze <video> [--split]      shots, camera moves, colours, loudness, beat, words -> report.html
   bb.py remake <analysis folder> <new folder>   a film.json with the same rhythm and empty lines
 
 Run a channel
@@ -333,7 +333,7 @@ def voices(a):
 
 
 def analyze_(a):
-    import analyze; return analyze.run(a.video, a.lang)
+    import analyze; return analyze.run(a.video, a.lang, a.split)
 
 
 def remake(a):
@@ -378,7 +378,7 @@ def main():
     add("check", check, ("target", {})); add("audit", audit, F); add("looks", looks, F, ("names", {"nargs": "*"}), ("--at", {"type": float}))
     add("cover", cover, F, ("--text", {"required": True}), ("--at", {"type": float}), ("--shot", {}), ("--shape", {"default": "9:16", "choices": ["9:16", "16:9", "1:1"]}), ("--draft", {"action": "store_true"}))
     add("voices", voices, ("what", {"nargs": "?"}), ("text", {"nargs": "?"})); add("hook", hook, ("lines", {"nargs": "+"})); add("title", title, ("titles", {"nargs": "+"}), ("--thumb", {"default": ""}))
-    add("sfx", sfx, ("what", {"choices": ["list", "demo", "import"]}), ("src", {"nargs": "?"}), ("--credit", {})); add("analyze", analyze_, ("video", {}), ("--lang", {"default": "th"})); add("remake", remake, ("analysis", {}), F)
+    add("sfx", sfx, ("what", {"choices": ["list", "demo", "import"]}), ("src", {"nargs": "?"}), ("--credit", {})); add("analyze", analyze_, ("video", {}), ("--lang", {"default": "th"}), ("--split", {"action": "store_true"})); add("remake", remake, ("analysis", {}), F)
     add("chapters", chapters, ("subs", {}), ("--count", {"type": int, "default": 0})); add("trim", trim, ("subs", {}), ("--video", {}), ("--floor", {"type": float, "default": .6})); add("shorts", shorts, ("subs", {}))
     add("retention", retention, ("csv", {}), ("--subs", {}), ("--length", {"type": float, "default": 0})); add("outliers", outliers, ("videos", {}), ("--min", {"type": float, "default": 2.0}))
     add("gen", gen, F, ("prompt", {}), ("--provider", {"default": "openai"}), ("--name", {}), ("--model", {}), ("--shape", {"default": "9:16"}), ("--look", {}), ("--video", {"action": "store_true"}), ("--cutout", {"action": "store_true"}), ("--seconds", {"type": int, "default": 5}))

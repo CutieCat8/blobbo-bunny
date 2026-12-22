@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { staticFile } from "remotion";
-import { coarse, isSoft, toon } from "./mat";
+import { coarse, isSoft, toon, finish } from "./mat";
 import { Clay, softSet, softShop, softTree } from "./soft";
 import { buildProp, hasProp } from "./props";
 import { SETS } from "./sets";
@@ -62,7 +62,8 @@ export const seek = async (f: string, x: number, rate = 1, loop = true) => { con
 
 const shape = (parts: Part[]) => G(...parts.map((q) => { const s = q.size, gl = q.glow ? 0.9 : 0, m: M = q.geo === "ball" ? O(s[0], q.color, gl) : q.geo === "cylinder" ? C(s[0], s[1] ?? s[0], s[2] ?? 1, q.color, 28, gl) : q.geo === "cone" ? mesh(new THREE.ConeGeometry(s[0], s[1] ?? 1, 28), q.color, gl) : q.geo === "torus" ? T(s[0], s[1] ?? 0.1, q.color) : B(s[0], s[1] ?? s[0], s[2] ?? s[0], q.color, 0.04, gl); const r = (q.turn ?? [0, 0, 0]).map((d) => (d * Math.PI) / 180); return S(rot(m, r[0], r[1], r[2]), ...(q.at ?? [0, 0, 0])); }));
 
-export const makeProp = (p: Prop): Gr => {
+export const makeProp = (p: Prop): Gr => { const g = propOf(p); finish(g, p.finish); return g; };
+const propOf = (p: Prop): Gr => {
   const c = p.color;
   switch (p.kind) {
     case "tuktuk": return tuktuk(c ?? "#e2453c");

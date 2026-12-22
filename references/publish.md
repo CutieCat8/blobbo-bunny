@@ -25,3 +25,13 @@ You prepare; the person uploads. Nothing here logs in anywhere.
 - `BB trim talk.srt --video talk.mp4` removes silence, filler and repeated starts.
 - A week that lasts: one main piece, one cheap one (a sketch in an old set), two or three Shorts cut from them. Plan by the hours the person really has.
 - Looking at a whole channel? End with **one** thing to change, with the number that shows it.
+
+## The channel file
+When someone makes more than one film, offer to keep `channel.md` next to the film folders, and update it only with what they tell you or what their numbers show:
+- who it is for, language, length, how often
+- how they talk: three real sentences of theirs, words they use, words they never use
+- the regular cast, copied from `film.json` so faces and voices stay the same
+- look, music mood, how films open and end
+- what worked and what did not, with the number behind it
+
+Read it before writing a script. A line that sounds like anybody could have said it goes back.

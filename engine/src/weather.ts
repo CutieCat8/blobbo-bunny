@@ -29,7 +29,7 @@ export class Air {
       for (let i = 0; i < n; i++) {
         const a = hash(i), b = hash(i + 3000), e = hash(i + 6000), sp = d.fall * (0.75 + 0.5 * hash(i + 9000)), y0 = b * box[1] + (d.up ? 1 : -1) * t * sp, y = ((y0 % box[1]) + box[1]) % box[1], wrap = (v: number, s: number, o: number) => o + ((((v - o) % s) + s * 1.5) % s) - s / 2, sw = Math.sin(t * (0.7 + a) + i) * d.sway * 0.4;
         P.set(wrap(a * box[0] + wind * t * (d.streak ? 5 : 1.6) + sw, box[0], c.x), Math.max(0, c.y - 3.2) + y, wrap(e * box[2] + Math.cos(t * (0.5 + b) + i) * d.sway * 0.3, box[2], c.z)); E.set(d.spin * t * (0.5 + a) + i, d.spin * t * (0.4 + b), d.streak ? wind * 0.32 : i); if (d.streak) { E.x = 0; E.y = 0; } Q.setFromEuler(E);
-        const tw = w.kind === "fireflies" ? Math.max(0.02, Math.sin(t * (1 + a * 1.5) + i * 7)) : 1; S.setScalar((w.size ?? 1) * (0.6 + 0.8 * b) * tw); if (d.streak) S.set(1, 0.7 + b * 0.6, 1); M.compose(P, Q, S); m.setMatrixAt(i, M);
+        const tw = w.kind === "fireflies" ? Math.max(0.02, Math.sin(t * (1 + a * 1.5) + i * 7)) : 1; S.setScalar((w.size ?? 1) * (0.6 + 0.8 * b) * tw); if (d.streak) S.set(1, 0.7 + b * 0.6, 1); S.multiplyScalar(Math.min(1, Math.max(0, (P.distanceTo(cam) - 1.2) / 1.2)) || 1e-6); /* nothing right against the lens */ M.compose(P, Q, S); m.setMatrixAt(i, M);
       } m.instanceMatrix.needsUpdate = true;
     }
   }

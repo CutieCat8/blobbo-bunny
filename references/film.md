@@ -95,6 +95,8 @@ Fine control: `{"use": "day", "from": 120, "high": 20, "power": 1.2, "color": "#
 ```
 `geo`: box [w,h,d], ball [radius], cylinder [top, bottom, height], cone [radius, height], torus [radius, thickness]. `turn`: [x,y,z] degrees.
 
+**What it is made of**: `"finish": "gold"` on a prop, a pile or a cast member, in any look: gold, silver, copper, metal, glass, ice, jelly, wax, plastic, wood, stone, wool. A gold rabbit is a statue; an ice cube is `{"kind": "box", "finish": "ice"}`.
+
 ### physics
 Give a prop a `body` and it falls, rolls, stacks and collides. Impacts make their own sound and shake the camera a little.
 ```json

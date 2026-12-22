@@ -52,3 +52,26 @@ export const coarse = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
   if (g.type === "LatheGeometry") return new THREE.LatheGeometry(p.points!.filter((_, i, a) => i % 5 === 0 || i === a.length - 1), 9);
   return g;
 };
+
+/** what a thing is made of, whatever the look. "at" the material level, so any prop or character can be gold, ice or jelly */
+type Finish = { color?: string; tint?: number; rough: number; metal?: number; coat?: number; opacity?: number; inner?: number; grain?: "wood" | "stone" | "wool" };
+export const FINISHES: Record<string, Finish> = {
+  gold: { color: "#ffc247", tint: 1, rough: 0.24, metal: 1 }, silver: { color: "#e6ebf2", tint: 1, rough: 0.22, metal: 1 }, copper: { color: "#e08a5a", tint: 1, rough: 0.28, metal: 1 }, metal: { rough: 0.3, metal: 0.9 },
+  glass: { color: "#eaf7ff", tint: 0.75, rough: 0.05, coat: 1, opacity: 0.2 }, ice: { color: "#bfe4ff", tint: 0.8, rough: 0.22, coat: 0.8, opacity: 0.55, inner: 0.25 }, jelly: { rough: 0.16, coat: 1, opacity: 0.72, inner: 0.4 },
+  wax: { rough: 0.5, coat: 0.25, inner: 0.35 }, plastic: { rough: 0.25, coat: 0.7 }, wood: { color: "#c08a52", tint: 0.8, rough: 0.75, grain: "wood" }, stone: { color: "#a7a3ad", tint: 0.9, rough: 0.95, grain: "stone" }, wool: { rough: 1, grain: "wool" },
+};
+export const finish = (root: THREE.Object3D, name?: string) => {
+  const f = name ? FINISHES[name] : undefined; if (!f) return root; const L = look(), full = !!L.env, done = new Map<THREE.Material, THREE.Material>();
+  const make = (old: THREE.MeshStandardMaterial) => {
+    const color = old.vertexColors ? new THREE.Color(f.color ?? "#ffffff") : old.color.clone().lerp(new THREE.Color(f.color ?? "#ffffff"), f.color ? f.tint! : 0), base = { color, map: f.tint === 1 ? null : old.map, vertexColors: old.vertexColors && !f.tint, side: old.side, transparent: !!f.opacity, opacity: f.opacity ?? 1 };
+    const m = full ? new THREE.MeshPhysicalMaterial({ ...base, roughness: f.rough, metalness: f.metal ?? 0, clearcoat: f.coat ?? 0, clearcoatRoughness: 0.08 }) : L.surface === "toon" ? new THREE.MeshToonMaterial({ ...base, gradientMap: ramp }) : new THREE.MeshLambertMaterial(base);
+    const grain = { wood: "float r = length(vObj.xz * vec2(1., .35)) * 16. + n3(vObj * vec3(3., .8, 3.)) * 5.; diffuseColor.rgb *= .78 + .3 * smoothstep(.1, .9, fract(r)) + .12 * n3(vObj * vec3(40., 3., 40.));", stone: "diffuseColor.rgb *= .72 + .4 * n3(vObj * 5.) + .25 * step(.72, n3(vObj * 34.));", wool: "diffuseColor.rgb *= .8 + .35 * n3(vObj * 46.);" };
+    m.onBeforeCompile = (sh) => {
+      if (f.grain) { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vObj;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvObj = position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + NOISE).replace("#include <color_fragment>", "#include <color_fragment>\n" + grain[f.grain]); }
+      // light that gets inside: thin edges brighter in jelly and wax, solid edges and highlights in glass and ice
+      sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", `float edge = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.2); ${f.inner ? `outgoingLight += diffuseColor.rgb * ${f.inner.toFixed(2)} * (.35 + edge);` : ""} ${f.opacity ? "diffuseColor.a = clamp(diffuseColor.a + edge * .6 + smoothstep(.75, 1.4, max(outgoingLight.r, outgoingLight.b)) * .5, 0., 1.);" : ""}\n#include <opaque_fragment>`);
+    }; m.customProgramCacheKey = () => `finish|${name}|${full}`; return m;
+  };
+  root.traverse((o) => { const m = o as THREE.Mesh, a = m.material as THREE.MeshStandardMaterial; if (!m.isMesh || !a || Array.isArray(a) || (a as unknown as { isMeshBasicMaterial?: boolean }).isMeshBasicMaterial) return; if (!done.has(a)) done.set(a, make(a)); m.material = done.get(a)!; if (f.opacity && f.opacity < 0.4) m.castShadow = false; });
+  return root;
+};

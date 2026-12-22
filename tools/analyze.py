@@ -69,17 +69,29 @@ def beat(x, sr):
     P = lag[i]; ph = max(range(P), key=lambda q: o[q::P].sum()); return round(6000 / P, 1), [(ph + P * j) / 100 for j in range(int((len(o) - ph) / P))]
 
 
-def run(video, lang="th"):
+def split(video, out):
+    """voice.wav and music.wav out of a finished mix (Spleeter, runs offline after one download)"""
+    import voice, soundfile as sf
+    S = voice._sherpa(); d = voice._fetch("https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/sherpa-onnx-spleeter-2stems-fp16.tar.bz2", "sherpa-onnx-spleeter-2stems-fp16", "34 MB")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-f", "f32le", "-ac", "2", "-ar", "44100", "-"], capture_output=True).stdout; x = np.frombuffer(raw, np.float32).reshape(-1, 2)
+    m = S.OfflineSourceSeparation(S.OfflineSourceSeparationConfig(model=S.OfflineSourceSeparationModelConfig(spleeter=S.OfflineSourceSeparationSpleeterModelConfig(vocals=str(d / "vocals.fp16.onnx"), accompaniment=str(d / "accompaniment.fp16.onnx")), num_threads=2)))
+    r = m.process(sample_rate=44100, samples=np.ascontiguousarray(x.T))
+    for name, stem in zip(("voice", "music"), r.stems): sf.write(out / f"{name}.wav", np.asarray(stem.data).T, r.sample_rate)
+    return out / "voice.wav"
+
+
+def run(video, lang="th", apart=False):
     import bb, listen
     from voice import VoiceError, read_audio
     v = Path(video); f, fps, W, H, dur, st = _frames(v); out = Path(v.stem + "-analysis"); out.mkdir(exist_ok=True); b = [*cuts(f, fps), len(f)]; rows, files = [], []
     try: x, sr = read_audio(v, 16000)
     except VoiceError: x, sr = np.zeros(1600, np.float32), 16000
-    sound = np.abs(x).max() > 1e-3; bpm, beats = beat(x, sr) if sound else (None, []); words = []
+    sound = np.abs(x).max() > 1e-3; bpm, beats = beat(x, sr) if sound else (None, []); words = []; ear = x
+    if sound and apart: ear = read_audio(split(v, out), 16000)[0]          # words are easier to hear without the music
     if sound:
         try:
             rec = listen.recogniser(lang)
-            for t, c in listen.chunks(x, sr):
+            for t, c in listen.chunks(ear, sr):
                 w = listen.hear(rec, c, sr)
                 if w: words.append({"at": round(t, 2), "until": round(t + len(c) / sr, 2), "text": w})
         except VoiceError as e: print(e)
@@ -91,7 +103,7 @@ def run(video, lang="th"):
     loud = re.findall(r"I:\s+(-?[\d.]+) LUFS", subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(v), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr)
     L = [r["length"] for r in rows]; info = {"file": v.name, "seconds": round(dur, 2), "size": [W, H], "shots": len(rows), "average_shot": round(dur / len(rows), 2), "median_shot": round(float(np.median(L)), 2), "first_cut": rows[0]["end"], "loudness_lufs": float(loud[-1]) if loud and sound else None, "bpm": bpm, "cuts_on_beat": f"{sum(r['on_beat'] for r in rows)}/{len(rows) - 1}" if bpm else None, "transcript": words, "list": rows}
     (out / "shots.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8"); bb.sheet(files, out / "sheet.jpg", [f"{r['shot']}: {r['start']}s ({r['length']}s) {r['camera'][:8]}" for r in rows]); report(info, out)
-    print(f"{info['shots']} shots, {info['average_shot']} s each (middle {info['median_shot']}), first cut at {info['first_cut']} s, {info['loudness_lufs']} LUFS, {bpm or 'no steady'} bpm\n-> {out}/report.html, sheet.jpg, shots.json")
+    print(f"{info['shots']} shots, {info['average_shot']} s each (middle {info['median_shot']}), first cut at {info['first_cut']} s, {info['loudness_lufs']} LUFS, {bpm or 'no steady'} bpm\n-> {out}/report.html, sheet.jpg, shots.json" + (", voice.wav, music.wav" if sound and apart else ""))
 
 
 def report(d, out):

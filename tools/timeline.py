@@ -31,7 +31,7 @@ def validate(film, project):
     errs = []
     cast = {c.get("id"): c for c in film.get("cast", [])}
     for c in film.get("cast", []):
-        for key, ok in (("style", STYLES), ("species", CAT["species"]), ("hat", HATS)):
+        for key, ok in (("style", STYLES), ("species", CAT["species"]), ("hat", HATS), ("finish", CAT["finishes"])):
             _opt(errs, f"cast {c.get('id')}", key, c.get(key), ok)
     if not film.get("scenes"):
         errs.append("film.json has no scenes")
@@ -52,7 +52,7 @@ def validate(film, project):
             if g.get("src") and not (project / "assets" / g["src"]).is_file():
                 errs.append(f"{n}: picture assets/{g['src']} is missing")
         for pl in s.get("piles", []):
-            _opt(errs, n, "prop", pl.get("kind", "crate"), PROPS); _opt(errs, n, "pile", pl.get("shape", "line"), PILES)
+            _opt(errs, n, "prop", pl.get("kind", "crate"), PROPS); _opt(errs, n, "pile", pl.get("shape", "line"), PILES); _opt(errs, n, "finish", pl.get("finish"), CAT["finishes"])
         ids = {a.get("id") for a in s.get("actors", [])} | {p.get("id") for p in s.get("props", [])}
         for ln in s.get("lines", []):
             if ln.get("who", "narrator") != "narrator" and ln["who"] not in cast:
@@ -64,7 +64,7 @@ def validate(film, project):
                 errs.append(f"{n}: actor '{a.get('id')}' is not in cast")
             _opt(errs, n, "mood", a.get("mood"), MOODS)
         for p in s.get("props", []):
-            _opt(errs, n, "prop", p.get("kind"), PROPS)
+            _opt(errs, n, "prop", p.get("kind"), PROPS); _opt(errs, n, "finish", p.get("finish"), CAT["finishes"])
             if (p.get("kind") in ("image", "video") or p.get("src")) and not (project / "assets" / str(p.get("src"))).is_file():
                 errs.append(f"{n}: picture assets/{p.get('src')} is missing")
         for o in s.get("actors", []) + s.get("props", []):
@@ -125,6 +125,7 @@ def piles(s):
         for i, (x, y, z, f) in enumerate(spots):
             q = {"kind": kind, "id": f"{p.get('id', f'pile{j + 1}')}_{i + 1}", "at": [round(float(x), 3), round(float(y), 3), round(float(z), 3)], "face": round(float(f), 1), "scale": k, "body": p.get("body", "dynamic")}
             if how == "rain" and "at" not in (q["body"] if isinstance(q["body"], dict) else {}): q["body"] = {**(q["body"] if isinstance(q["body"], dict) else {"type": q["body"]}), "spin": [round(float(v), 2) for v in rnd.uniform(-3, 3, 3)]}
+            if p.get("finish"): q["finish"] = p["finish"]
             if cols: q["color"] = cols[i % len(cols)]
             elif p.get("color"): q["color"] = p["color"]
             out.append(q)

@@ -14,6 +14,7 @@ One file, `film.json`, describes the whole film. The tools turn it into voice, m
 **0. Ready?** Run `BB doctor`. Fix what it marks `NO`. If the person only wants a script, skip this.
 
 **1. Brief.** You need: topic, language, length (default 20-30 s), shape (vertical by default), look (`soft` unless the story asks for another), voice. Take them from the message and use the defaults for the rest. Ask at most one question.
+- There is a `channel.md` in the folder or the one above: read it first, it holds the person's voice, cast and taste (`references/publish.md`).
 - They gave a reference clip: read `references/analyze.md` first.
 
 **2. Story.** Read `references/stories.md`, choose the shape that fits the topic, and write three opening lines. Run `BB hook "..." "..." "..."` to catch weak ones, then choose with your own judgement: the score finds problems, it does not predict views.

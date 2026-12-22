@@ -32,13 +32,13 @@ One word in `film.json` changes everything: materials, light, outlines, lens and
 | **Voice** | Thai with 12 characters from one free voice, English, Chinese, and about 35 more languages. Your own recordings or ElevenLabs if you prefer |
 | **Ears** | A speech recogniser listens to every line and tells you which words came out wrong |
 | **Cast** | People and 14 animals, robots and aliens, lip-synced to the real voice, with fingers that point, count and hold things |
-| **World** | 26 places, 115 props, 20 light moods that can change on a word, 11 kinds of weather |
+| **World** | 26 places, 115 props, 12 materials from gold to jelly, 20 light moods that can change on a word, 11 kinds of weather |
 | **Camera** | 22 shots, 18 moves, whip pans, dolly zoom, flight paths, rack focus |
 | **Physics** | Things fall, stack, swing, break and explode, the same way every time, and make their own noise |
 | **Graphics** | 28 kinds: charts, bar races, maps, code, chats, quizzes, counters |
 | **Sound** | 147 effects and 15 kinds of music, all synthesised, nothing to license |
 | **Check** | Finds faces out of frame, captions on mouths and dull cuts before you render |
-| **Channel** | Titles, covers, chapters, Shorts, retention, and a tool that takes other clips apart |
+| **Channel** | Titles, covers, chapters, Shorts, retention, and a tool that takes other clips apart, shot by shot, voice from music |
 
 <img src="docs/places.jpg" width="100%" alt="Places"> <img src="docs/props.jpg" width="100%" alt="Props">
 
@@ -73,7 +73,7 @@ python tools/bb.py render my-film --draft
 `python tools/bb.py --help` lists all 25 commands. The guides are in [`references/`](references).
 
 ## Honest limits
-- **Drawing is slow without a graphics card.** On two processor cores: about 1.5 to 2 seconds a frame with `--fast` at 720p, 6 seconds at full quality 1080p. A stopped render carries on where it was.
+- **Drawing is slow without a graphics card.** On two processor cores: about 1 to 2 seconds a frame with `--fast` at 720p, 6 seconds at full quality 1080p. A stopped render carries on where it was.
 - The free Thai voice is one speaker. The characters are made by changing her melody and throat, not by other people.
 - Speech recognition says the words are right. It cannot say whether a voice sounds natural: listen before you publish.
 - `gen` (outside picture and video models) and ElevenLabs were tested against stand-in servers, VoxCPM2 not at all. Reports welcome.

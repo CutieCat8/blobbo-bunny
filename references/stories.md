@@ -68,6 +68,12 @@ Write three from different rows, then keep the shortest one that makes someone a
 | Overheard | "[one line of dialogue that makes no sense yet]" | the line needs context |
 | Rule | in this [place] you must never [ordinary act] | the rule has no price |
 
+## From something that already exists
+- **A code repository**: read its README, the entry point and one real example. Film: the problem as a scene, the one command or line that solves it (`terminal` or `code`), what it does inside (`steps`, or props carried from place to place), the result. Show only code that is really in the repository. Never put keys or private paths on screen.
+- **An article, paper or PDF**: one claim per film. Quote numbers exactly, show the source on screen, and say what it does not prove.
+- **A spreadsheet**: the one row that surprises. `race`, `bars`, `line` or `stat`, with the axis starting where it honestly should.
+- **A long video**: `BB shorts`, then rebuild the best minute as a scene instead of cutting it.
+
 ## Any shape needs
 - a turn between 50% and 75%
 - one object that comes back at the end with a new meaning

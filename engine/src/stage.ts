@@ -5,6 +5,7 @@ import { Char, INK, makeChar } from "./chars";
 import type { FaceState } from "./face";
 import { clamp, durOf, hash, lerp, Pose, poseAt, smooth } from "./motion";
 import { makeProp, makeSet, seek } from "./things";
+import { finish } from "./mat";
 import { Camera, SHOT } from "./camera";
 import { LightRig, moodOf, MOODS } from "./light";
 import { look } from "./looks";
@@ -27,7 +28,7 @@ export class Stage {
     if (isSoft()) FXC = { ...FXC, explosion: ["#fff6d0", "#ffd05a", "#ff9f5c", "#ff8a80", "#c9bcd6"] };
     const mood = moodOf(s); this.rig = new LightRig(s, scene, gl); makeSet(s, this.root, typeof s.light === "string" ? s.light : mood, !!MOODS[mood]?.stars && (s.set !== "space"));
     this.cam = new Camera(s, (on, t) => this.spot(on, t), tl.w / tl.h); if (s.weather?.length) { this.air = new Air(s.weather); this.root.add(this.air.root); }
-    for (const a of s.actors) { const c = makeChar(tl.cast.find((x) => x.id === a.id)!); this.chars.set(a.id, c); this.root.add(c.root); }
+    for (const a of s.actors) { const w = tl.cast.find((x) => x.id === a.id)!, c = makeChar(w); finish(c.root, w.finish); this.chars.set(a.id, c); this.root.add(c.root); }
     for (const p of s.props) { const g = makeProp(p); this.props.push({ g, id: p.id }); this.root.add(g); }
     for (const f of s.fx) if (FXC[f.kind]) { const g = new THREE.Group(), n = { explosion: 95, smoke: 18, confetti: 90, sparkles: 22, hearts: 14, rain: 160, splash: 60, dust: 26, sparks: 50, fire: 34, bubbles: 24, notes: 9, coins: 26, shock: 3, magic: 46, poof: 22 }[f.kind]!, cols = f.color ? [f.color] : FXC[f.kind];
       for (let i = 0; i < n; i++) { const geo = f.kind === "hearts" ? heart : f.kind === "notes" ? note : f.kind === "coins" ? new THREE.CylinderGeometry(0.11, 0.11, 0.03, 18) : f.kind === "shock" ? new THREE.TorusGeometry(1, 0.035, 8, 60) : f.kind === "sparks" ? new THREE.BoxGeometry(0.02, 0.02, 0.16) : f.kind === "magic" ? new THREE.OctahedronGeometry(0.055) : ["splash", "bubbles"].includes(f.kind) ? new THREE.IcosahedronGeometry(0.07, 2) : f.kind === "confetti" ? new THREE.PlaneGeometry(0.1, 0.16) : f.kind === "sparkles" ? new THREE.OctahedronGeometry(0.09) : f.kind === "rain" ? new THREE.BoxGeometry(0.015, 0.5, 0.015) : new THREE.IcosahedronGeometry(0.5, isSoft() ? 5 : 2); const m = new THREE.Mesh(geo, isSoft() && look().surface !== "wire" && ["explosion", "smoke", "dust", "poof", "coins"].includes(f.kind) ? new THREE.MeshStandardMaterial({ color: milky(cols[Math.floor(hash(i * 3 + 1) * cols.length)]), roughness: 1, transparent: ["smoke", "dust", "poof"].includes(f.kind), emissive: new THREE.Color(f.kind === "explosion" ? "#ff7a30" : "#000"), emissiveIntensity: 0.25 }) : new THREE.MeshBasicMaterial({ color: cols[Math.floor(hash(i * 3 + 1) * cols.length)], side: THREE.DoubleSide, transparent: true })); if (f.kind !== "explosion") m.layers.set(NOINK); g.add(m); }

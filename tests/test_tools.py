@@ -19,6 +19,12 @@ class Case(unittest.TestCase):
 
 
 class Films(Case):
+    def test_finishes_are_checked_and_reach_piles(self):
+        film = {"cast": [{"id": "a", "finish": "gold"}], "scenes": [{"props": [{"kind": "box", "finish": "gould"}], "piles": [{"kind": "crate", "count": 2, "finish": "ice"}]}]}
+        with self.assertRaises(timeline.FilmError) as e: timeline.validate(film, Path("."))
+        self.assertIn("gold", str(e.exception)); self.assertNotIn("cast a", str(e.exception))
+        self.assertEqual({q["finish"] for q in timeline.piles(film["scenes"][0])}, {"ice"})
+
     def test_every_example_builds(self):
         for e in sorted((ROOT / "examples").iterdir()):
             with self.subTest(e.name):

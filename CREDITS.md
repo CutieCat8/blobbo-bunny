@@ -18,6 +18,7 @@
 - three.js, React, react-three-fiber (MIT), postprocessing (Zlib), PyThaiNLP (Apache-2.0), Kanit font (OFL-1.1), n8ao (CC0-1.0), Rapier physics (Apache-2.0), d3-geo and world-atlas (ISC; map shapes from Natural Earth, public domain), topojson-client (ISC), JetBrains Mono (OFL-1.1), pyworld / WORLD (MIT / BSD), OpenCV (Apache-2.0, optional).
 - [PyThaiTTS](https://github.com/PyThaiNLP/PyThaiTTS) with the Paradee voice (Apache-2.0), the default.
 - sherpa-onnx (Apache-2.0) and its Thai speech recogniser, used only by `listen` and `transcribe`. The recogniser is downloaded on first use; check its own model licence before you redistribute it.
+- Spleeter by Deezer (MIT), converted by the sherpa-onnx project, used only by `analyze --split` and downloaded on first use.
 - Kokoro voices (Apache-2.0), optional. Piper voices, optional: **each has its own licence**, printed when it is first used. Whisper (MIT), used by `listen` and `transcribe` for languages other than Thai.
 - VoxCPM2 (Apache-2.0), optional. Meta MMS Thai voice (**CC-BY-NC 4.0, drafts only**), optional.
 

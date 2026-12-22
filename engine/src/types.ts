@@ -3,11 +3,11 @@ export type Mood = "neutral" | "happy" | "sad" | "angry" | "shock" | "smug" | "w
 export type Do = { act: string; what?: string; hand?: string; at: number; dur?: number; to?: number[]; by?: number; mood?: Mood; k?: number; height?: number };
 export type Cast = {
   id: string; style?: "soft" | "flat" | "block"; body?: string; pants?: string; skin?: string; hair?: string; accent?: string;
-  species?: string; hat?: "none" | "cap" | "helmet" | "bun" | "tuft" | "crown" | "farmer" | "band" | "antenna"; size?: number; head?: "round" | "square" | "pear"; glasses?: boolean; mustache?: boolean;
+  species?: string; hat?: "none" | "cap" | "helmet" | "bun" | "tuft" | "crown" | "farmer" | "band" | "antenna"; size?: number; head?: "round" | "square" | "pear"; glasses?: boolean; mustache?: boolean; finish?: string;
 };
 export type Actor = { id: string; at?: number[]; face?: number; mood?: Mood; scale?: number; do: Do[]; hold?: string; seat?: number };
 export type Part = { geo: "box" | "ball" | "cylinder" | "cone" | "torus"; size: number[]; at?: V3; turn?: V3; color: string; glow?: boolean };
-export type Prop = { id?: string; kind: string; at?: number[]; face?: number; scale?: number; color?: string; text?: string; src?: string; parts?: Part[]; do: Do[]; w?: number; h?: number; start?: number; rate?: number; loop?: boolean; body?: unknown; hang?: string };
+export type Prop = { id?: string; kind: string; at?: number[]; face?: number; scale?: number; color?: string; text?: string; src?: string; parts?: Part[]; do: Do[]; w?: number; h?: number; start?: number; rate?: number; loop?: boolean; body?: unknown; hang?: string; finish?: string };
 export type CamKey = { at: number; shot?: string; on?: string | V3; angle?: number; move?: string; amount?: number; glide?: number; roll?: number; dist?: number; height?: number; blur?: number; ease?: "smooth" | "snap" | "whip" | "linear"; lens?: number; path?: number[][]; focus?: string | V3; with?: string; shift?: number; lift?: number };
 export type Weather = { kind: string; amount?: number; wind?: number; size?: number; color?: string; at?: number; until?: number };
 /** what the physics run wrote: one row of [x y z qx qy qz qw] per frame for every body */
