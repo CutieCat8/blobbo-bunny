@@ -17,10 +17,10 @@ curl -fsSL https://raw.githubusercontent.com/CutieCat8/blobbo-bunny/main/install
 ```
 แล้วบอก Claude Code ว่า *"ทำคลิป 20 วินาที เรื่องทำไมแมวชอบเข้ากล่อง"*
 
-## เรื่องเดียว สิบหกสไตล์
+## เรื่องเดียว ยี่สิบสองสไตล์
 เปลี่ยนคำเดียวใน `film.json` ทั้งวัสดุ แสง เส้น เลนส์ และงานพิมพ์เปลี่ยนตามหมด
 
-<img src="docs/looks.jpg" width="100%" alt="ฉากเดียวกันในสิบหกสไตล์">
+<img src="docs/looks.jpg" width="100%" alt="ฉากเดียวกันในยี่สิบสองสไตล์">
 
 <img src="docs/styles.webp" width="100%" alt="เดินผ่านสิบสไตล์">
 
