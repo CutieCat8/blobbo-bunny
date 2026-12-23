@@ -1,0 +1,622 @@
+{
+ "title": "สิบสองมุมกล้อง",
+ "size": [
+  1920,
+  1080
+ ],
+ "look": {
+  "style": "anime"
+ },
+ "voice": {
+  "provider": "silent"
+ },
+ "cast": [
+  {
+   "id": "a",
+   "style": "person",
+   "outfit": "coat",
+   "hat": "cap",
+   "accent": "#1f1d24",
+   "glasses": true,
+   "mustache": true,
+   "skin": "#d9a077",
+   "hair": "#1a1618"
+  },
+  {
+   "id": "b",
+   "style": "person",
+   "outfit": "dress",
+   "hat": "bob",
+   "skin": "#f3c4a2",
+   "hair": "#17141a"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "verticalarc",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "verticalarc",
+     "shot": "full"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Vertical Arc",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "arc180",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      -0.4,
+      0
+     ],
+     "face": 0,
+     "do": []
+    },
+    {
+     "id": "b",
+     "at": [
+      0.45,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "arc180",
+     "shot": "full",
+     "with": "b"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "180 Arc",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "fpv",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "fpv",
+     "shot": "full"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "FPV",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "walkpov",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      -4
+     ],
+     "face": 0,
+     "do": [
+      {
+       "act": "walk",
+       "to": [
+        0,
+        -0.6
+       ],
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "shot": "pov",
+     "move": "walkpov"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "POV",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "backtrack",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      -0.4,
+      -4
+     ],
+     "face": 0,
+     "do": [
+      {
+       "act": "walk",
+       "to": [
+        -0.4,
+        -0.6
+       ],
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "at": [
+      0.45,
+      -4
+     ],
+     "face": 0,
+     "do": [
+      {
+       "act": "walk",
+       "to": [
+        0.45,
+        -0.6
+       ],
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "backtrack",
+     "shot": "full",
+     "with": "b"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Backward Tracking",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "pendulum",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "pendulum",
+     "shot": "full"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Pendulum Swing",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "cranedown",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "cranedown",
+     "shot": "full"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Crane Down",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "arc360",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      -0.4,
+      0
+     ],
+     "face": 0,
+     "do": []
+    },
+    {
+     "id": "b",
+     "at": [
+      0.45,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "arc360",
+     "shot": "full",
+     "with": "b"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "360 Arc",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "selfie",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      -4
+     ],
+     "face": 0,
+     "do": [
+      {
+       "act": "walk",
+       "to": [
+        0,
+        -0.6
+       ],
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "shot": "selfie"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Selfie",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "push",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "shot": "close",
+     "move": "push",
+     "amount": 2
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Close-up",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "sidetrack",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      -0.4,
+      -4
+     ],
+     "face": 0,
+     "do": [
+      {
+       "act": "walk",
+       "to": [
+        -0.4,
+        -0.6
+       ],
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "at": [
+      0.45,
+      -4
+     ],
+     "face": 0,
+     "do": [
+      {
+       "act": "walk",
+       "to": [
+        0.45,
+        -0.6
+       ],
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "sidetrack",
+     "shot": "full",
+     "with": "b"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Side Tracking",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "drone",
+   "set": "ruins",
+   "time": "morning",
+   "dur": 2.6,
+   "actors": [
+    {
+     "id": "a",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "do": []
+    }
+   ],
+   "camera": [
+    {
+     "on": "a",
+     "move": "drone",
+     "shot": "full"
+    }
+   ],
+   "show": [
+    {
+     "kind": "title",
+     "text": "Drone",
+     "at": 0,
+     "x": 50,
+     "y": 88,
+     "size": 70
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0
+    }
+   ]
+  }
+ ],
+ "music": {
+  "mood": "epic"
+ },
+ "captions": {
+  "show": false
+ }
+}

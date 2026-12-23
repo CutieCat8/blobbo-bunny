@@ -1,6 +1,6 @@
 // The light rig: named moods, extra lamps, shafts and lightning, all of which can change while a scene runs.
 import * as THREE from "three";
-import { look } from "./looks";
+import { look, roomOf } from "./looks";
 import { milky } from "./mat";
 import { clamp, hash, smooth } from "./motion";
 import type { Lamp, LightKey, Scene, V3 } from "./types";
@@ -30,7 +30,7 @@ export const MOODS: Record<string, Mood> = {
   fire: { top: "#7a2436", low: "#ff9a4a", sun: "#ff7a2a", sunI: 2.9, amb: "#d86a5a", ambI: 0.7, env: 0.6, fill: 0.6, az: 140, el: 12, rim: ["#ffd23f", 1.8], fog: ["#e0703a", 16, 120], bounce: "#ff6a1f", dim: 0.6 },
   snow: { top: "#a9c9ec", low: "#f4f8fd", sun: "#fff6ea", sunI: 1.9, amb: "#dce9ff", ambI: 0.85, env: 0.9, fill: 0.5, az: 50, el: 32, fog: ["#e9f1fa", 16, 90], bounce: "#e8f2ff" },
 };
-export const moodOf = (s: Scene) => (look().light && !s.light ? look().light! : s.set === "space" && !s.light ? "space" : (s.set ?? "studio") === "studio" && !s.light && !s.time ? "day" : s.time ?? "day");
+export const moodOf = (s: Scene) => (s.set === "workroom" && !s.time && !s.light ? roomOf().time : look().light && !s.light ? look().light! : s.set === "space" && !s.light ? "space" : (s.set ?? "studio") === "studio" && !s.light && !s.time ? "day" : s.time ?? "day");
 const C = (c: string) => new THREE.Color(c), mixC = (a: THREE.Color, b: string, u: number) => a.lerp(C(b), u);
 
 /** a photo studio made of light panels, turned into reflections and fill light */
@@ -58,7 +58,7 @@ export class LightRig {
     if (this.keys[0].at > s.a) this.keys.unshift({ at: s.a, use: first });
     const set = s.set ?? "studio", soft = look().geo === "clay"; if (set === "studio" && !s.background) this.studio = s.color ?? "#ffcf8f";
     if (set !== "room" && !s.background) { this.sky = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 24), skyMat()); this.sky.layers.set(NOINK); this.sky.renderOrder = -10; this.root.add(this.sky); }
-    const sh = this.sun.shadow; this.sun.castShadow = true; sh.mapSize.setScalar(soft ? 1024 : 2048); if (soft) { sh.radius = look().surface === "paper" ? 2.5 : 5; sh.blurSamples = 8; } const c = sh.camera; c.left = c.bottom = -11; c.right = c.top = 11; c.near = 0.5; c.far = 50; sh.bias = -0.0006; sh.normalBias = 0.06;
+    const sh = this.sun.shadow; this.sun.castShadow = !look().blob; sh.mapSize.setScalar(soft ? 1024 : 2048); if (soft) { sh.radius = look().surface === "paper" ? 2.5 : 5; sh.blurSamples = 8; } const c = sh.camera; c.left = c.bottom = -11; c.right = c.top = 11; c.near = 0.5; c.far = 50; sh.bias = -0.0006; sh.normalBias = 0.06;
     this.root.add(this.sun, this.sun.target, this.hemi, this.fill, this.fill.target);
     if (this.keys.some((k) => this.mood(k).rim)) { this.rim = new THREE.DirectionalLight(); this.root.add(this.rim, this.rim.target); }
     if (this.keys.some((k) => this.mood(k).shaft)) { this.shafts = new THREE.Group(); for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.35 + hash(i) * 0.5, 1.5 + hash(i + 4) * 1.4, 26, 20, 1, true), beam("#fff", 0)); m.position.set((i - 2) * 2.6 + hash(i + 9), 0, -3 - hash(i + 2) * 5); m.layers.set(NOINK); this.shafts.add(m); } this.root.add(this.shafts); }
@@ -74,10 +74,10 @@ export class LightRig {
   update(t: number, cam: THREE.PerspectiveCamera, focus: THREE.Vector3, spot: (on: string | V3 | undefined, t: number) => { v: THREE.Vector3; h: number }) {
     let i = 0; while (i + 1 < this.keys.length && this.keys[i + 1].at <= t + 1e-4) i++;
     const k = this.keys[i], g = i ? (k.glide ?? 0) : 0, u = g ? smooth((t - k.at) / g) : 1, a = this.mood(this.keys[Math.max(0, i - 1)]), b = this.mood(k), N = (x: number, y: number) => x + (y - x) * u, M = (x: string, y: string) => mixC(C(x), y, u), ka = this.keys[Math.max(0, i - 1)].power ?? 1, kp = N(ka, k.power ?? 1);
-    const L = look(), ink = this.ink, flat = L.surface === "flat" || L.surface === "wire", boost = ink ? 1.08 : flat ? 0.95 : 1, fl = 1 + this.flash * 2.5;
+    const L = look(), ink = this.ink, flat = L.surface === "flat" || L.surface === "wire", boost = L.surface === "wash" ? 1.32 : L.blob ? 0.84 : L.surface === "cel" ? 0.95 : ink ? 1.08 : flat ? 0.95 : 1, fl = 1 + this.flash * 2.5;
     const az = (N(a.az, b.az) * Math.PI) / 180, el = (N(a.el, b.el) * Math.PI) / 180, dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     const flick = (k.use === "candle" || k.use === "fire" ? 0.88 + 0.16 * Math.sin(t * 21) * Math.sin(t * 13.7 + 1) + 0.06 * hash(Math.floor(t * 15)) : 1) * kp;
-    const tx = cam.position.x * 0.3, tz = focus.z - 1; this.sun.color.copy(M(a.sun, b.sun)); this.sun.intensity = N(a.sunI, b.sunI) * boost * flick * fl; this.sun.target.position.set(tx, 0, tz); this.sun.position.set(tx, 0, tz).addScaledVector(dir, 13.2); if (el < 0) this.sun.position.y = Math.max(this.sun.position.y, -3); this.sun.castShadow = el > 0.05; this.sun.target.updateMatrixWorld();
+    const tx = cam.position.x * 0.3, tz = focus.z - 1; this.sun.color.copy(M(a.sun, b.sun)); if (L.surface === "cel" || L.surface === "wash") this.sun.color.lerp(C("#fff"), 0.45); this.sun.intensity = Math.min(N(a.sunI, b.sunI), L.surface === "cel" ? 2.55 : 9) * boost * flick * fl; this.sun.target.position.set(tx, 0, tz); this.sun.position.set(tx, 0, tz).addScaledVector(dir, 13.2); if (el < 0) this.sun.position.y = Math.max(this.sun.position.y, -3); this.sun.castShadow = el > 0.05 && !look().blob; this.sun.target.updateMatrixWorld();
     // looks without reflections need more sky light to stay readable
     this.hemi.color.copy(M(a.amb, b.amb)); this.hemi.groundColor.copy(M(a.bounce ?? "#ffd9c4", b.bounce ?? "#ffd9c4")); this.hemi.intensity = N(a.ambI, b.ambI) * (ink ? 2.5 : flat ? 3 : L.surface === "paper" ? 2.6 : L.env === 0 ? 2.6 : 1) * kp * (1 + this.flash);
     this.fill.intensity = N(a.fill, b.fill) * (ink ? 0 : flat ? 0.4 : 1) * kp; this.fill.position.copy(cam.position).addScaledVector(new THREE.Vector3(0, 1, 0), 1.2); this.fill.target.position.copy(focus); this.fill.target.updateMatrixWorld();

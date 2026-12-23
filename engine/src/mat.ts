@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { look, lookName } from "./looks";
 export const isSoft = () => look().geo === "clay";
 const ramp = (() => { const t = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 208, 208, 208, 255, 255, 255, 255, 255]), 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const ramps = new Map<number, THREE.DataTexture>(), ramp2 = (k: number) => { let t = ramps.get(k); if (!t) { const a = Math.round(k * 255); ramps.set(k, (t = new THREE.DataTexture(new Uint8Array([a, a, a, 255, a, a, a, 255, 255, 255, 255, 255, 255, 255, 255, 255]), 4, 1))); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; } return t; };
 const cache = new Map<string, THREE.Material>();
 const hsl = { h: 0, s: 0, l: 0 };
 /** pull harsh colours towards clean, slightly milky ones, as much as the look wants */
@@ -24,9 +25,19 @@ export const surface = <T extends THREE.Material>(m: T): T => {
 export const paintMat = (o: { color?: THREE.Color; map?: THREE.Texture | null; glow?: number; gloss?: number; vertex?: boolean; side?: THREE.Side }): THREE.Material => {
   const k = look().surface, color = o.color ?? new THREE.Color("#fff"), gloss = o.gloss ?? 0.22, base = { color, map: o.map ?? null, vertexColors: !!o.vertex, side: o.side ?? THREE.FrontSide }, em = { emissive: o.glow ? color : new THREE.Color("#000"), emissiveIntensity: (o.glow ?? 0) * 0.9 };
   if (k === "toon") return new THREE.MeshToonMaterial({ ...base, ...em, gradientMap: ramp });
+  if (k === "cel") return new THREE.MeshToonMaterial({ ...base, ...em, gradientMap: ramp2(look().shade ?? 0.75) });
+  if (k === "wash") return surface(new THREE.MeshLambertMaterial({ ...base, ...em }));
+  if (k === "brick") {
+    const m = new THREE.MeshPhysicalMaterial({ ...base, ...em, roughness: 0.36, clearcoat: 0.45, clearcoatRoughness: 0.2 }); if (!o.vertex) return m;
+    // upright faces of sets and props are laid in bricks: a thin dark seam and a slightly different batch of plastic
+    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vObj;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvObj = position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + NOISE).replace("#include <color_fragment>", "#include <color_fragment>\n{ vec3 N = abs(normalize(cross(dFdx(vObj), dFdy(vObj)))); if (N.y < .5) { float u = N.x > N.z ? vObj.z : vObj.x, row = floor(vObj.y / .3), q = u / .6 + mod(row, 2.) * .5; vec2 f = vec2(fract(q) * .6, fract(vObj.y / .3) * .3), e = min(f, vec2(.6, .3) - f); diffuseColor.rgb *= (.94 + .1 * n3h(vec3(floor(q), row, 3.))) * mix(.62, 1., smoothstep(.003, .012, min(e.x, e.y))); } }"); }; m.customProgramCacheKey = () => "brick|set"; return m;
+  }
   if (k === "flat" || k === "wire") return new THREE.MeshLambertMaterial({ ...base, ...em });
   if (k === "paper") return surface(new THREE.MeshLambertMaterial({ ...base, ...em }));
-  if (k === "facet") return new THREE.MeshStandardMaterial({ ...base, ...em, flatShading: true, roughness: 0.9 });
+  if (k === "facet") { // every face is its own shade, as on an early games console
+    const m = new THREE.MeshStandardMaterial({ ...base, ...em, flatShading: true, roughness: 0.9 });
+    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vObj;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvObj = position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + NOISE).replace("#include <color_fragment>", "#include <color_fragment>\n{ vec3 N = normalize(cross(dFdx(vObj), dFdy(vObj))); diffuseColor.rgb *= .93 + .14 * n3h(floor(N * 14. + .5)); }"); }; m.customProgramCacheKey = () => "facet"; return m;
+  }
   if (k === "real") return surface(gloss > 0.5 || lookName() === "ceramic" ? new THREE.MeshPhysicalMaterial({ ...base, ...em, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.16 }) : new THREE.MeshStandardMaterial({ ...base, ...em, roughness: 0.72 - gloss * 0.5 }));
   if (k === "glow") { // dark bodies with lit edges
     const m = new THREE.MeshStandardMaterial({ ...base, ...em, roughness: 0.35, metalness: 0.2 });

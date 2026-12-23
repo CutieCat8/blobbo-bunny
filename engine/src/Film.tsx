@@ -11,7 +11,7 @@ import "@fontsource/kanit/thai-700.css";
 import "@fontsource/kanit/thai-800.css";
 import { InkPass } from "./vendor/ink";
 import { N8AOPostPass } from "n8ao";
-import { GradeEffect, look, PaintEffect, PixelEffect, setLook } from "./looks";
+import { GradeEffect, look, lookName, PaintEffect, PixelEffect, setLook } from "./looks";
 import { Graphics } from "./graphics";
 import { LensBlur } from "./vendor/lensblur";
 import { Stage } from "./stage";
@@ -44,8 +44,8 @@ const World: React.FC<{ s: Scene; tl: Timeline; t: number; drawn: () => void }> 
 
 const Caption: React.FC<{ c: Cap; t: number; tl: Timeline }> = ({ c, t, tl }) => {
   const o = tl.captions, size = o.size ?? (tl.w > tl.h ? 58 : 84), k = 0.86 + 0.14 * pop((t - c.a) / 0.12);
-  return (<div style={{ position: "absolute", left: 50, right: 50, top: `${o.y ?? (tl.w > tl.h ? 82 : 73)}%`, textAlign: "center", fontFamily: "Kanit", fontWeight: 800, fontSize: size, lineHeight: 1.5, whiteSpace: "pre-wrap", transform: `scale(${k})`, color: o.color ?? (["paper", "sketch"].includes(tl.look.style ?? "") ? "#3a2f3d" : "#fff"), WebkitTextStroke: `${size * (o.stroke === "none" ? 0 : look().caption.w)}px ${o.stroke && o.stroke !== "none" ? o.stroke : look().caption.stroke}`, paintOrder: "stroke fill", textShadow: "0 6px 0 rgba(32,19,31,.45)" }}>
-    {c.w.map((w, i) => <span key={i} style={{ color: t >= w.a - 0.02 && t < (c.w[i + 1]?.a ?? c.b + 9) - 0.02 ? o.accent ?? (["paper", "sketch"].includes(tl.look.style ?? "") ? "#e2502f" : "#ffd93b") : undefined }}>{i === c.w.length - 1 ? w.w.trimEnd() : w.w}</span>)}</div>);
+  return (<div style={{ position: "absolute", left: 50, right: 50, top: `${o.y ?? (tl.w > tl.h ? 82 : 73)}%`, textAlign: "center", fontFamily: "Kanit", fontWeight: 800, fontSize: size, lineHeight: 1.5, whiteSpace: "pre-wrap", transform: `scale(${k})`, color: o.color ?? (["paper", "sketch", "storybook"].includes(lookName()) ? "#3a2f3d" : "#fff"), WebkitTextStroke: `${size * (o.stroke === "none" ? 0 : look().caption.w)}px ${o.stroke && o.stroke !== "none" ? o.stroke : look().caption.stroke}`, paintOrder: "stroke fill", textShadow: "0 6px 0 rgba(32,19,31,.45)" }}>
+    {c.w.map((w, i) => <span key={i} style={{ color: t >= w.a - 0.02 && t < (c.w[i + 1]?.a ?? c.b + 9) - 0.02 ? o.accent ?? (["paper", "sketch", "storybook"].includes(lookName()) ? "#e2502f" : "#ffd93b") : undefined }}>{i === c.w.length - 1 ? w.w.trimEnd() : w.w}</span>)}</div>);
 };
 const SpeedLines: React.FC<{ f: number; o: number }> = ({ f, o }) => (<svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, opacity: o }}>{Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * 6.283 + hash(i + Math.floor(f / 2) * 7) * 0.12, r = 620 + hash(i * 3 + Math.floor(f / 2)) * 260, w = 0.012 + hash(i + 5) * 0.016; const P = (q: number, R: number) => `${540 + Math.cos(q) * R},${960 + Math.sin(q) * R * 1.35}`; return <polygon key={i} points={`${P(a, r)} ${P(a - w, 1700)} ${P(a + w, 1700)}`} fill="#fff" />; })}</svg>);
 
@@ -55,6 +55,7 @@ export const Film: React.FC<{ tl: Timeline | null; fast: boolean; sub?: number }
   const pending = useRef<number | null>(null); useLayoutEffect(() => { if (!tl || !ok) return; const d = delayRender("drawing frame " + f); pending.current = d; return () => continueRender(d); }, [f, tl, ok]);
   if (!tl || !ok) return null;
   const i = Math.max(0, tl.scenes.findIndex((s) => f < Math.round(s.b * fps))), s = tl.scenes[f >= Math.round(tl.dur * fps) ? tl.scenes.length - 1 : i], cap = tl.captions.show === false ? undefined : tl.caps.find((c) => t >= c.a - 0.03 && t < c.b);
+  setLook(s.look ?? tl.look.style);                       // a scene may be drawn in a look of its own
   let white = 0, lines = 0; for (const x of s.fx) { const u = t - x.at; if (u < 0) continue; if (x.kind === "flash" || x.kind === "explosion") white = Math.max(white, 0.95 - u / (x.kind === "flash" ? x.dur ?? 0.25 : 0.14)); if (x.kind === "speedlines" && u < (x.dur ?? 0.6)) lines = 0.85; }
   if (s.transition === "flash") white = Math.max(white, 1 - (t - s.a) / 0.2);
   const next = tl.scenes[tl.scenes.indexOf(s) + 1], black = Math.max(s.transition === "fade" ? 1 - (t - s.a) / 0.3 : 0, next?.transition === "fade" ? 1 - (s.b - t) / 0.3 : 0);

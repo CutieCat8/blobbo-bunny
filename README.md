@@ -19,10 +19,14 @@ curl -fsSL https://raw.githubusercontent.com/CutieCat8/blobbo-bunny/main/install
 ```
 Then tell Claude Code: *"Make a 20-second short about why cats sit in boxes."*
 
-## Same film, sixteen looks
+## Same film, twenty-two looks
 One word in `film.json` changes everything: materials, light, outlines, lens and print.
 
-<img src="docs/looks.jpg" width="100%" alt="One scene in all sixteen looks">
+<img src="docs/looks.jpg" width="100%" alt="One scene in all twenty-two looks">
+
+<img src="docs/styles.webp" width="100%" alt="One walk through ten styles">
+
+Ask for **claymation, toy bricks, pixel art, comic book, 3D animation, anime, low-poly, cartoon, storybook or flat vector**, or change style in the middle of a film.
 
 ## What you get
 
@@ -31,9 +35,9 @@ One word in `film.json` changes everything: materials, light, outlines, lens and
 | **Story** | 15 story shapes, 12 ways to open, a hook checker for Thai and English |
 | **Voice** | Thai with 12 characters from one free voice, English, Chinese, and about 35 more languages. Your own recordings or ElevenLabs if you prefer |
 | **Ears** | A speech recogniser listens to every line and tells you which words came out wrong |
-| **Cast** | People and 14 animals, robots and aliens, lip-synced to the real voice, with fingers that point, count and hold things |
-| **World** | 26 places, 116 props, 12 materials from gold to jelly, 20 light moods that can change on a word, 11 kinds of weather |
-| **Camera** | 22 shots, 18 moves, whip pans, dolly zoom, flight paths, rack focus |
+| **Cast** | Grown-ups, big-headed little people and 14 animals, robots and aliens, lip-synced to the real voice, with fingers that point, count and hold things |
+| **World** | 28 places, 117 props, 12 materials from gold to jelly, 20 light moods that can change on a word, 11 kinds of weather |
+| **Camera** | 23 shots, 28 moves (drone, FPV, POV, selfie, orbits), whip pans, dolly zoom, flight paths, rack focus |
 | **Physics** | Things fall, stack, swing, break and explode, the same way every time, and make their own noise |
 | **Graphics** | 28 kinds: charts, bar races, maps, code, chats, quizzes, counters |
 | **Sound** | 147 effects and 15 kinds of music, all synthesised, nothing to license |

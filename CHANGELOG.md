@@ -1,5 +1,13 @@
 # Changes
 
+## 1.1
+- Six new looks: bricks, movie, anime, cartoon, storybook, vector. Better clay, pixel, comic and lowpoly. 22 in all, and a scene can have its own.
+- `person`: a grown-up body with knees and elbows, four outfits, hands that find what they reach for.
+- Twelve camera journeys in one word: vertical arc, 180 and 360 arcs, FPV, POV walk, backward and side tracking, pendulum, crane down, drone, selfie, close-up.
+- Two places: `workroom`, rebuilt for every look, and `ruins`, with something to see on every side. A stack of `papers`.
+- A browser that disappears during a render is replaced and the film goes on.
+- `references/styles.md`: how to direct each style and move, and the words for outside video models.
+
 ## 1.0.1
 - Fixed: eyebrows of 3D characters were upside down, so angry looked worried and worried looked angry.
 - Fixed: an ink line around the mouth of animals in the ink and comic looks, dirty speckles in comic, patterns too fine in landscape films.

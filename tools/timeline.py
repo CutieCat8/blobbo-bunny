@@ -9,9 +9,9 @@ import character, soundbank, voice, words as W
 from dsp import SR, integrated, read_wav, true_peak, write_wav
 
 CAT = json.loads((HERE.parent / "engine/catalog.json").read_text(encoding="utf-8"))      # names come from the engine itself: node engine/catalog.mjs
-SETS, STYLES, LOOKS, ACTS, PROPS, SHOTS, MOVES, FX = CAT["sets"], ["soft", "flat", "block"], CAT["looks"], CAT["acts"], CAT["props"], CAT["shots"], CAT["moves"], CAT["fx"]
+SETS, STYLES, LOOKS, ACTS, PROPS, SHOTS, MOVES, FX = CAT["sets"], ["soft", "person", "flat", "block"], CAT["looks"], CAT["acts"], CAT["props"], CAT["shots"], CAT["moves"], CAT["fx"]
 MOODS = ["neutral", "happy", "sad", "angry", "shock", "smug", "worried", "sleepy", "love"]
-HATS = ["none", "tuft", "bun", "band", "cap", "helmet", "crown", "farmer", "antenna"]
+HATS = ["none", "tuft", "bun", "band", "cap", "helmet", "crown", "farmer", "antenna", "bob", "long"]
 VIDEO = (".mp4", ".mov", ".webm", ".mkv", ".gif", ".m4v")
 HIT = {"thud": "thud"}
 
@@ -31,7 +31,7 @@ def validate(film, project):
     errs = []
     cast = {c.get("id"): c for c in film.get("cast", [])}
     for c in film.get("cast", []):
-        for key, ok in (("style", STYLES), ("species", CAT["species"]), ("hat", HATS), ("finish", CAT["finishes"])):
+        for key, ok in (("style", STYLES), ("species", CAT["species"]), ("hat", HATS), ("outfit", CAT["outfits"]), ("finish", CAT["finishes"])):
             _opt(errs, f"cast {c.get('id')}", key, c.get(key), ok)
     if not film.get("scenes"):
         errs.append("film.json has no scenes")
@@ -40,7 +40,7 @@ def validate(film, project):
         _opt(errs, where, "character", c.get("character"), list(character.CHARACTERS)); _opt(errs, where, "provider", c.get("provider"), list(voice.PROVIDERS))
     for i, s in enumerate(film.get("scenes", [])):
         n = f"scene {s.get('id', i + 1)}"
-        _opt(errs, n, "set", s.get("set", "studio"), SETS)
+        _opt(errs, n, "set", s.get("set", "studio"), SETS); _opt(errs, n, "look", s.get("look"), LOOKS + CAT["aliases"])
         _opt(errs, n, "time", s.get("time", "day"), CAT["moods"])
         lt = s.get("light"); keys = lt if isinstance(lt, list) else [lt] if lt else []
         for k in keys:
@@ -83,7 +83,7 @@ def validate(film, project):
             _opt(errs, n, "sound", x.get("name"), snd)
         if s.get("background") and not (project / "assets" / s["background"]).is_file():
             errs.append(f"{n}: picture assets/{s['background']} is missing")
-    _opt(errs, "look", "style", film.get("look", {}).get("style"), LOOKS)
+    _opt(errs, "look", "style", film.get("look", {}).get("style"), LOOKS + CAT["aliases"])
     _opt(errs, "music", "mood", film.get("music", {}).get("mood", "none"), ["none", "file", *soundbank.MOODS])
     if errs:
         raise FilmError("film.json needs fixing:\n  - " + "\n  - ".join(errs))

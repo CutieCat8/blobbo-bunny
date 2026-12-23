@@ -1,6 +1,6 @@
 ---
 name: blobbo-bunny
-description: Make finished animated films from one idea, for TikTok, Reels, Shorts or YouTube - story, script, voice-over in Thai, English and about 35 languages, lip-sync, 16 looks (soft 3D, clay, realistic, paper, comic, pixel, noir, neon and more), camera, light, real physics, charts, maps, sound, music, captions and an mp4. Use whenever someone wants an animated short, cartoon, explainer, story video, promo or a video "like this one"; a hook, script, voice-over, lip-sync, captions, cover or title; to take a clip apart shot by shot; or to read retention, chapters or Shorts ideas for a channel. Also for Thai requests such as ทำคลิป, ทำแอนิเมชัน, คลิปสั้น, คลิปอธิบาย, เขียนบทคลิป, พากย์เสียง, ทำซับ, ทำปกคลิป, แกะคลิปนี้, ตั้งชื่อคลิป.
+description: Make finished animated films from one idea, for TikTok, Reels, Shorts or YouTube - story, script, voice-over in Thai, English and about 35 languages, lip-sync, 22 looks (soft 3D, claymation, toy bricks, pixel art, comic, 3D film, anime, low-poly, cartoon, storybook, flat vector and more), 28 camera moves (drone, FPV, POV, orbit, selfie), light, real physics, charts, maps, sound, music, captions and an mp4. Use whenever someone wants an animated short, cartoon, explainer, story video, promo or a video "like this one"; a hook, script, voice-over, lip-sync, captions, cover or title; to take a clip apart shot by shot; or to read retention, chapters or Shorts ideas for a channel. Also for Thai requests such as ทำคลิป, ทำแอนิเมชัน, คลิปสั้น, คลิปอธิบาย, เขียนบทคลิป, พากย์เสียง, ทำซับ, ทำปกคลิป, แกะคลิปนี้, ตั้งชื่อคลิป.
 ---
 
 # blobbo-bunny
@@ -22,7 +22,7 @@ One file, `film.json`, describes the whole film. The tools turn it into voice, m
 **3. Script.** Read `references/script.md` (it has Thai rules). Show the script before building when the person is there to answer. A changed line is free now and costs a re-render later.
 - Real facts need a source. Invented things must sound invented. Say which is which when you hand over.
 
-**4. Film file.** `BB new <folder>`, then rewrite `film.json` with `references/film.md` open: it lists every look, set, light, prop, act, shot, graphic and effect. Read `references/directing.md` before planning shots. Names that don't exist are rejected with a suggestion.
+**4. Film file.** `BB new <folder>`, then rewrite `film.json` with `references/film.md` open: it lists every look, set, light, prop, act, shot, graphic and effect. Read `references/directing.md` before planning shots, and `references/styles.md` when they name a picture style or a camera move, or want a prompt for an outside video model. Names that don't exist are rejected with a suggestion.
 
 **5. Voice.** Read `references/voice.md`. Give each speaker a `character`. The default `paradee` voice is free, runs offline and may be used commercially. For Thai, run `BB listen <folder>` after building: a speech recogniser writes down what it heard and flags lines that came out wrong. Fix those with `say` or `dict`.
 

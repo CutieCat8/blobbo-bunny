@@ -8,6 +8,7 @@ import type { Pose } from "./motion";
 import { toon } from "./mat";
 import { look } from "./looks";
 import { SoftChar } from "./soft";
+import { Person } from "./person";
 
 export const INK = "#20131f";
 export interface Char { root: THREE.Object3D; height: number; update(p: Pose, f: FaceState, cam: THREE.Camera, light: THREE.Color): void }
@@ -125,4 +126,4 @@ export class BlockChar implements Char {
     const g = this.c.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 512, 512); g.translate(256, 250); g.scale(4.1, 4.1); drawFace(g, f); this.c.t.needsUpdate = true;
   }
 }
-export const makeChar = (c: Cast): Char => { const k = c.style ?? (c.species ? "soft" : look().cast); return k === "block" ? new BlockChar(c) : k === "flat" ? new FlatChar(c) : new SoftChar(c); };
+export const makeChar = (c: Cast): Char => { const k = c.style ?? (c.species ? "soft" : look().cast); return k === "person" ? new Person(c) : k === "block" ? new BlockChar(c) : k === "flat" ? new FlatChar(c) : new SoftChar(c); };

@@ -19,6 +19,11 @@ class Case(unittest.TestCase):
 
 
 class Films(Case):
+    def test_styles_people_ask_for_by_name(self):
+        for name in ("claymation", "toy-bricks", "pixel-art", "comic-book", "3d-animation", "anime", "low-poly", "cartoon", "storybook", "flat-vector"):
+            timeline.validate({"look": {"style": name}, "cast": [{"id": "a", "style": "person", "outfit": "coat"}], "scenes": [{"set": "workroom", "look": name, "actors": [{"id": "a"}], "camera": [{"on": "a", "move": "drone"}]}]}, Path("."))
+        with self.assertRaises(timeline.FilmError): timeline.validate({"scenes": [{"look": "clayy"}]}, Path("."))
+
     def test_eyebrows_say_what_the_mood_says(self):
         """angry must pull the inner ends down, worried must lift them: it was the wrong way round once"""
         src = (ROOT / "engine/src/soft.ts").read_text(encoding="utf-8")

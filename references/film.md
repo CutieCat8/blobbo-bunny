@@ -14,12 +14,18 @@ Metres, seconds, degrees. The camera looks from the front, `+z` comes towards it
 `captions`: `show`, `y` (% from the top), `size`, `max` (letters at a time), `color`, `accent`, `stroke`.
 
 ## look
-One per film. `BB looks <folder>` draws your scene in all of them.
+One for the film; a scene may have its own with `"look": "pixel"`. `BB looks <folder>` draws your scene in all of them. `styles.md` says how to direct the ten most asked for.
 
 | style | what it is | good for |
 |---|---|---|
 | soft | rounded toys, studio light (default) | almost anything friendly |
 | clay | stop motion with fingerprints, held poses | cosy, handmade stories |
+| bricks | plastic toy bricks: studs, seams, square people | kids, building, how parts fit |
+| movie | feature-film 3D: deep warm and cool light, glow | feelings, evening scenes |
+| anime | two tones, thin brown line, warm air | drama, school, travel |
+| cartoon | thick outline, loud flat colour, oval shadow | comedy, satire |
+| storybook | watercolour and sepia pen on rough paper | bedtime, legends, memories |
+| vector | geometry and few colours, no lines | business, apps, explainers |
 | real | physical materials, film tone | products, machines, nature |
 | ceramic | glossy glazed figures | premium, calm |
 | lowpoly | facets | games, tech |
@@ -40,14 +46,14 @@ Also in `look`: `{"twos": 3}` holds each pose 3 frames, `{"bloom": 0.6}`, `{"ao"
 ## cast
 `{"id": "fah", "body": "#ff7a45", "pants": "#3a5ea8", "skin": "#f2b888", "hair": "#2c1e2b", "accent": "#ffd23f", "hat": "bun", "size": 0.9, "voice": {"character": "girl"}}`
 - `species`: human, cat, fox, dog, rabbit, bear, panda, pig, frog, elephant, monkey, buffalo, chick, robot, alien. For animals `skin` is the fur and `accent` the muzzle.
-- `style` (left out: the look decides): `soft` (3D, hands with fingers), `flat` (painted card), `block`.
-- `hat`: none, tuft, bun, band, cap, helmet, crown, farmer, antenna. `head`: round, square, pear. `glasses`, `mustache`: true.
+- `style` (left out: the look decides): `soft` (3D, big head, hands with fingers), `person` (a grown-up with knees and elbows; `"outfit"`: office, tshirt, dress, coat), `flat` (painted card), `block`.
+- `hat`: none, tuft, bun, band, cap, helmet, crown, farmer, antenna; for a `person` also bob, long. `head`: round, square, pear. `glasses`, `mustache`: true.
 - Give each character one colour nobody else has.
 
 ## scenes
 `id`, `set`, `time` or `light`, `weather`, `lamps`, `background` (picture or video in assets/), `color`, `transition` (cut, fade, flash), `lead`/`tail`/`dur` (seconds), `lines`, `actors`, `props`, `piles`, `physics`, `camera`, `fx`, `sfx`, `show`.
 
-**set**: studio (one plain colour), street (Thai shophouses), room, field, beach, space (moon), forest, desert, snow, city, underwater, sky, clouds, volcano, stage, lab, office, kitchen, classroom, bedroom, gallery, temple, market, farm (rice field), castle, grid (synthwave).
+**set**: studio (one plain colour), street (Thai shophouses), room, field, beach, space (moon), forest, desert, snow, city, underwater, sky, clouds, volcano, stage, lab, office, kitchen, classroom, bedroom, gallery, temple, market, farm (rice field), castle, grid (synthwave), workroom (an office that rebuilds itself for each look), ruins (columns and gates on every side, for cameras that go round).
 
 **lines**: `{"who": "fah", "text": "...", "say": "...", "emotion": "scared whisper", "gap": 0.3}`. Leave `who` out for the narrator.
 
@@ -73,7 +79,7 @@ Fine control: `{"use": "day", "from": 120, "high": 20, "power": 1.2, "color": "#
 **Acts for everything**: walk, run, move, fly, slide, roll, sneak, swim, climb, rise (`to`, `dur`); jump, hop, bounce, float, flip (`height`); fall (`to`); circle (`height` = radius, `k` = turns); spin, grow, shake, blowup, squash, stretch, pulse, wobble (jelly), swing, sway, tip (`k` = strength); turn (`by` = new facing); show, hide, explode; mood. Something whose first of these is `show` starts hidden.
 
 **Characters**: wave, point (`what`: an id), cheer, laugh, nod, no, think, dance, clap, shrug, facepalm, salute, pray (the wai), cross, hips, hero, thumbsup, peace, stop, beckon, count, scratch, look (`by`), call, type, drive, eat, drink, push, pull, punch, kick, stomp, tremble, bow, crouch, sit, lie, sleep, stand, faint, squash, hand (`what`: open, fist, point, thumb, peace, three).
-**Carrying**: `pick`, `drop`, `throw`, `catch` with `"what": "mango"`; `"hand": "both"` for big things; `throw` takes `to`. `"hold": "mango"` on the actor starts the scene with it in hand. Hands need the `soft` body.
+**Carrying**: `pick`, `drop`, `throw`, `catch` with `"what": "mango"`; `"hand": "both"` for big things; `throw` takes `to`. `"hold": "mango"` on the actor starts the scene with it in hand (`"hands": "both"` for a stack of `papers`). Hands need the `soft` or `person` body.
 
 **prop kinds**
 - transport: tuktuk, car, bus, truck, motorbike, plane, boat, rocket, drone
@@ -111,8 +117,8 @@ Give a prop a `body` and it falls, rolls, stacks and collides. Impacts make thei
 
 ### camera
 `{"at": "line:2-0.1", "shot": "close", "on": "fah", "angle": 15, "move": "push"}`
-- `shot`: extreme, macro, close, medium, full, wide, establishing, top, birdseye, low, worm, hero, over, shoulder, dutch, profile, front, back, pov, two (with `"with": "other id"`), telephoto, insert.
-- `move`: push (default), pull, orbit, rise, sink, left, right, crane, spiral, handheld, dollyzoom, crash, tilt, pan, track, breathe, none; `fly` with `"path": [[x,y,z], ...]`. `amount` scales it.
+- `shot`: extreme, macro, close, medium, full, wide, establishing, top, birdseye, low, worm, hero, over, shoulder, dutch, profile, front, back, pov, two (with `"with": "other id"`), telephoto, insert, selfie (the actor holds the camera).
+- `move`: push (default), pull, orbit, rise, sink, left, right, crane, spiral, handheld, dollyzoom, crash, tilt, pan, track, breathe, none; `fly` with `"path": [[x,y,z], ...]`. `amount` scales it. Whole journeys in one word, see `styles.md`: verticalarc, arc180, arc360, pendulum, cranedown, drone, fpv, backtrack, sidetrack, walkpov.
 - `glide`: seconds to travel from the shot before. `ease`: smooth, snap, whip, linear. Without either: a cut.
 - `on`: an id or `[x, y, z]`; left out, it follows whoever speaks. `angle` walks around the subject: 10-25 is livelier than 0.
 - `lens` in mm (18 wide ... 85 long), `focus` (id to keep sharp), `dist`, `height`, `roll`, `blur`, `shift` and `lift` (metres to slide the whole camera sideways or tilt it up, to make room for text).

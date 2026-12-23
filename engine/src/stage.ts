@@ -13,7 +13,7 @@ import { chunk } from "./props";
 import { Air } from "./weather";
 import type { SoftChar } from "./soft";
 import { NOINK } from "./vendor/ink";
-import { isSoft, milky } from "./mat";
+import { isSoft, milky, paintMat } from "./mat";
 import type { Fx, Prop, Scene, Timeline, V3 } from "./types";
 
 export let FXC: Record<string, string[]> = { explosion: ["#fff3b0", "#ffb02e", "#ff6b35", "#e2453c", "#5c5564"], smoke: ["#e9e4ee", "#cfc8d8", "#b5adc2"], confetti: ["#ff5a6e", "#ffd23f", "#36c5f0", "#4fae54", "#c77dff"], sparkles: ["#fff3b0", "#ffffff"], hearts: ["#ff5a6e"], rain: ["#a9dcf2"], splash: ["#bfeaff", "#8fd8f2", "#ffffff"], dust: ["#e8dcc8", "#d8c8b0"], sparks: ["#fff3b0", "#ffb02e", "#ff7a2a"], fire: ["#fff0a8", "#ffb02e", "#ff7a2a", "#e2453c"], bubbles: ["#dff6ff"], notes: ["#6aa1ee", "#ff6f7d", "#ffb454"], coins: ["#ffcf4d"], shock: ["#ffffff"], magic: ["#d9b8ff", "#8fe8ff", "#fff3b0"], poof: ["#ffffff", "#f0e8f5"] };
@@ -23,10 +23,13 @@ const heart = (() => { const s = new THREE.Shape(); s.moveTo(0, -0.5); s.bezierC
 export { SHOT };
 export class Stage {
   root = new THREE.Group(); rig: LightRig; blur = 0; focus = 5; look = new THREE.Vector3(); private cam: Camera; private air?: Air; private pieces: (THREE.Object3D | null)[] = []; private ropes: { m: THREE.Mesh; i: number; to: number[] }[] = []; private bolts: { f: Fx; g: THREE.Group }[] = [];
-  private chars = new Map<string, Char>(); private props: { g: THREE.Group; id?: string }[] = []; private fx: { f: Fx; g: THREE.Group }[] = [];
+  private chars = new Map<string, Char>(); private blobs: THREE.Mesh[] = []; private props: { g: THREE.Group; id?: string }[] = []; private fx: { f: Fx; g: THREE.Group }[] = [];
   constructor(private s: Scene, private tl: Timeline, scene: THREE.Scene, gl: THREE.WebGLRenderer) {
     if (isSoft()) FXC = { ...FXC, explosion: ["#fff6d0", "#ffd05a", "#ff9f5c", "#ff8a80", "#c9bcd6"] };
     const mood = moodOf(s); this.rig = new LightRig(s, scene, gl); makeSet(s, this.root, typeof s.light === "string" ? s.light : mood, !!MOODS[mood]?.stars && (s.set !== "space"));
+    // toy bricks: whatever is on the ground gets studs in its own colour
+    if (look().surface === "brick" && !["underwater", "sky", "clouds"].includes(s.set ?? "")) { this.root.updateMatrixWorld(true); const ray = new THREE.Raycaster(new THREE.Vector3(0.4, 6, 2.2), new THREE.Vector3(0, -1, 0)); ray.layers.enable(NOINK); const hit = ray.intersectObject(this.root, true).find((h) => (h.object as THREE.Mesh).isMesh && h.point.y < 0.6 && h.face); if (hit) { const c = (hit.object as THREE.Mesh).geometry.attributes.color, m = ((hit.object as THREE.Mesh).material as THREE.MeshStandardMaterial).color, col = c ? new THREE.Color().fromBufferAttribute(c as THREE.BufferAttribute, hit.face!.a) : m, q = 0.3, nx = 34, nz = 30, I = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.088, 0.092, 0.055, 18), paintMat({ color: col, gloss: 0.5 }), nx * nz); for (let i = 0; i < nx * nz; i++) I.setMatrixAt(i, new THREE.Matrix4().makeTranslation(((i % nx) - nx / 2 + 0.5) * q, hit.point.y + 0.026, 5.6 - Math.floor(i / nx) * q)); I.receiveShadow = I.castShadow = true; this.root.add(I); } }
+    if (look().blob) for (const a of s.actors) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: look().blob!.slice(0, 7), transparent: true, opacity: parseInt(look().blob!.slice(7), 16) / 255, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.layers.set(NOINK); m.userData.id = a.id; this.blobs.push(m); this.root.add(m); }
     this.cam = new Camera(s, (on, t) => this.spot(on, t), tl.w / tl.h); if (s.weather?.length) { this.air = new Air(s.weather); this.root.add(this.air.root); }
     for (const a of s.actors) { const w = tl.cast.find((x) => x.id === a.id)!, c = makeChar(w); finish(c.root, w.finish); this.chars.set(a.id, c); this.root.add(c.root); }
     for (const p of s.props) { const g = makeProp(p); this.props.push({ g, id: p.id }); this.root.add(g); }
@@ -70,15 +73,17 @@ export class Stage {
     return { t: +t.toFixed(3), scene: this.s.id, heads: this.s.actors.map((a) => { const r = this.pose(a.id, t)!; const top = new THREE.Vector3(r.p.x, r.p.y + r.h * (1 - r.p.lie * 0.7), r.p.z), chin = new THREE.Vector3(r.p.x, r.p.y + r.h * 0.5 * (1 - r.p.lie * 0.5), r.p.z), back = Math.cos((r.p.rot * Math.PI) / 180 - Math.atan2(cam.position.x - r.p.x, cam.position.z - r.p.z)); return { id: a.id, on: r.p.visible, top: P(top), chin: P(chin), front: +back.toFixed(2), talk: this.s.talk.some((k) => k.who === a.id && t >= k.a && t < k.b) }; }) };
   }
   update(t: number, cam: THREE.PerspectiveCamera) {
-    this.camera(t, cam);
+    this.camera(t, cam); const selfie = this.cam.holder(t, "selfie"), eyes = this.cam.holder(t, "pov");
     for (const a of this.s.actors) {
       const c = this.chars.get(a.id)!, spec = this.tl.cast.find((x) => x.id === a.id)!, p = this.pose(a.id, t)!.p, talking = this.s.talk.find((k) => k.who === a.id && t >= k.a && t < k.b);
       if (talking && p.armR < 0.5 && !p.stride) { const e = smooth((t - talking.a) / 0.25) * smooth((talking.b - t) / 0.25); p.armR += e * (0.34 + 0.24 * Math.sin(t * 5.3)); p.armL += e * (0.24 + 0.2 * Math.sin(t * 4.1 + 1)); p.headTilt += e * 0.05 * Math.sin(t * 6.1); p.y += e * 0.015 * Math.abs(Math.sin(t * 6.1)); }
       if (a.hold === "sit") { p.legs = 0; p.stride = 0; p.sit = 1; } if (a.seat) p.y += a.seat * p.sit; const grip = this.holding(a.id, t); if (grip) { p.fwdR = Math.max(p.fwdR, grip.both ? 1.15 : 0.95); p.bendR = Math.max(p.bendR, 0.5); if (grip.both) { p.fwdL = Math.max(p.fwdL, 1.15); p.bendL = Math.max(p.bendL, 0.5); } if (p.handR === "relax") p.handR = "hold"; }
       if (p.reach?.to[0] === "@") { const q = this.spot(p.reach.to.slice(1), t); p.reach = { ...p.reach, v: [q.v.x, q.v.y + q.h * 0.5, q.v.z] }; }
-      c.root.visible = p.visible; c.root.position.set(p.x, p.y, p.z); c.root.scale.setScalar(c.root.userData.base * (a.scale ?? 1) * p.scale);
+      if (selfie === a.id) { const r = (p.rot * Math.PI) / 180, q = cam.position.clone().add(new THREE.Vector3(Math.cos(r) * -0.3, -0.24, -Math.sin(r) * -0.3)); p.reach = { to: "cam", k: 1, v: [q.x, q.y, q.z] }; p.look = 0; }
+      c.root.visible = p.visible && eyes !== a.id; c.root.position.set(p.x, p.y, p.z); c.root.scale.setScalar(c.root.userData.base * (a.scale ?? 1) * p.scale);
       c.update(p, this.face(a.id, t, p, a.mood, spec), cam, this.rig.card);
     }
+    for (const m of this.blobs) { const c = this.chars.get(m.userData.id)!, a = this.s.actors.find((x) => x.id === m.userData.id)!, y = Math.max(0, c.root.position.y - (a.seat ?? 0)), k = (0.2 + c.height * 0.2) * (a.scale ?? 1) * Math.max(0.3, 1 - y * 0.35); m.visible = c.root.visible; m.position.set(c.root.position.x, 0.014, c.root.position.z); m.scale.set(k * 1.35, k * 0.62, 1); }
     this.s.props.forEach((q, i) => {
       const { g } = this.props[i], p = poseAt(q.do, t, q.at, q.face), v = p.squash * (q.do.some((d) => d.act === "jump" || d.act === "fall") ? 1 : 0); g.visible = p.visible; g.position.set(p.x, p.y, p.z);
       g.rotation.set(q.do.some((d) => d.act === "run" || d.act === "walk") ? 0 : p.tiltX, (p.rot * Math.PI) / 180, p.tiltZ, "YXZ"); const k = (q.scale ?? 1) * p.scale; g.scale.set(k * (1 + v * 0.6), k * (1 - v), k * (1 + v * 0.6));
@@ -95,7 +100,7 @@ export class Stage {
     const near = this.look.clone(); if (this.focus > 9) near.copy(cam.position).lerp(this.look, 9 / this.focus); this.rig.update(t, cam, near, (on, x) => this.spot(on, x));
   }
   /** the thing an actor carries: "pick" takes it, "drop" or "throw" lets it go */
-  private carry(t: number) { const m = new Map<string, { who: string; both: boolean; since: number }>(), ev: { t: number; who: string; d: Scene["actors"][0]["do"][0] }[] = []; for (const a of this.s.actors) { if (a.hold && a.hold !== "sit") m.set(a.hold, { who: a.id, both: false, since: 0 }); for (const d of a.do) if (["pick", "drop", "throw", "catch"].includes(d.act) && d.what) ev.push({ t: d.at + (d.act === "pick" ? durOf(d) * 0.5 : d.act === "throw" ? durOf(d) * 0.55 : d.act === "drop" ? durOf(d) * 0.4 : 0), who: a.id, d }); } ev.sort((a, b) => a.t - b.t); const fly = new Map<string, { t: number; who: string; d: (typeof ev)[0]["d"] }>(); for (const e of ev) { if (e.t > t) break; if (e.d.act === "pick" || e.d.act === "catch") { m.set(e.d.what!, { who: e.who, both: e.d.hand === "both", since: e.t }); fly.delete(e.d.what!); } else { m.delete(e.d.what!); fly.set(e.d.what!, e); } } return { m, fly }; }
+  private carry(t: number) { const m = new Map<string, { who: string; both: boolean; since: number }>(), ev: { t: number; who: string; d: Scene["actors"][0]["do"][0] }[] = []; for (const a of this.s.actors) { if (a.hold && a.hold !== "sit") m.set(a.hold, { who: a.id, both: a.hands === "both", since: 0 }); for (const d of a.do) if (["pick", "drop", "throw", "catch"].includes(d.act) && d.what) ev.push({ t: d.at + (d.act === "pick" ? durOf(d) * 0.5 : d.act === "throw" ? durOf(d) * 0.55 : d.act === "drop" ? durOf(d) * 0.4 : 0), who: a.id, d }); } ev.sort((a, b) => a.t - b.t); const fly = new Map<string, { t: number; who: string; d: (typeof ev)[0]["d"] }>(); for (const e of ev) { if (e.t > t) break; if (e.d.act === "pick" || e.d.act === "catch") { m.set(e.d.what!, { who: e.who, both: e.d.hand === "both", since: e.t }); fly.delete(e.d.what!); } else { m.delete(e.d.what!); fly.set(e.d.what!, e); } } return { m, fly }; }
   private holding(id: string, t: number) { for (const v of this.carry(t).m.values()) if (v.who === id) return v; return null; }
   private held(prop: string, t: number): { who: string; both: boolean; fly?: number; to?: number[]; arc: number } | null {
     const { m, fly } = this.carry(t), h = m.get(prop); if (h) return { who: h.who, both: h.both, arc: 0 }; const f = fly.get(prop); if (!f) return null; const a = this.pose(f.who, f.t)!.p, r = (a.rot * Math.PI) / 180, far = f.d.act === "throw" ? f.d.k ?? 2.4 : 0.45, to = f.d.to ? (f.d.to.length === 3 ? f.d.to : [f.d.to[0], 0, f.d.to[1]]) : [a.x + Math.sin(r) * far, 0, a.z + Math.cos(r) * far], u = clamp((t - f.t) / (f.d.act === "throw" ? 0.45 + far * 0.12 : 0.3)); return { who: f.who, both: false, fly: f.d.act === "drop" ? u * u : u, to, arc: f.d.act === "throw" ? f.d.height ?? 0.9 : 0 };

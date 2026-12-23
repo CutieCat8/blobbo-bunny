@@ -29,13 +29,13 @@ export class Clay {
 }
 
 // ---------------------------------------------------------------- characters
-const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { g: c.getContext("2d")!, t }; };
-const M = (g: THREE.BufferGeometry, c: string, gloss = 0.22) => { const m = new THREE.Mesh(coarse(g), toon(c, undefined, 0, gloss)); m.castShadow = m.receiveShadow = true; return m; };
-const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); return o; };
-const lathe = (pts: number[][]) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map((p) => new THREE.Vector2(p[0], p[1]))).getPoints(40).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)), 40);
+export const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { g: c.getContext("2d")!, t }; };
+export const M = (g: THREE.BufferGeometry, c: string, gloss = 0.22) => { const m = new THREE.Mesh(coarse(g), toon(c, undefined, 0, gloss)); m.castShadow = m.receiveShadow = true; return m; };
+export const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); return o; };
+export const lathe = (pts: number[][]) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map((p) => new THREE.Vector2(p[0], p[1]))).getPoints(40).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y)), 40);
 const R = 0.43; // head radius
 /** a small cartoon hand: palm, three fingers and a thumb that can curl one by one */
-class Hand {
+export class Hand {
   root = new THREE.Group(); private f: THREE.Group[] = [];
   constructor(skin: string, private side: number) {
     const palm = M(new THREE.SphereGeometry(0.074, 22, 16), skin); palm.scale.set(1, 1.02, 0.72); this.root.add(palm);
