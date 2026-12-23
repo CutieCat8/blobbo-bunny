@@ -4,6 +4,7 @@
 - Fixed: eyebrows of 3D characters were upside down, so angry looked worried and worried looked angry.
 - Fixed: an ink line around the mouth of animals in the ink and comic looks, dirty speckles in comic, patterns too fine in landscape films.
 - Files with film grain are about five times smaller. `+.6` works as a time. `listen` no longer prints pages of notes.
+- `audit` also notices a graphic lying over the face of whoever is speaking.
 - New: `tin` prop, printed labels on cans, bottles and barrels, a landscape comic example (why-ice-floats).
 
 ## 1.0

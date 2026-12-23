@@ -167,6 +167,12 @@
      "height": 1.5,
      "angle": -10,
      "move": "crash"
+    },
+    {
+     "at": "word:ถึง",
+     "shot": "close",
+     "on": "frog",
+     "angle": 16
     }
    ],
    "sfx": [
@@ -289,8 +295,9 @@
      "shot": "full",
      "on": "cube",
      "angle": 14,
-     "dist": 4.6,
-     "shift": -0.5
+     "dist": 5.4,
+     "shift": -0.5,
+     "lift": 0.45
     },
     {
      "at": "line:3",
@@ -316,8 +323,8 @@
      "prefix": "+",
      "suffix": "%",
      "text": "น้ำแข็งใหญ่กว่าน้ำที่หนักเท่ากัน",
-     "x": 24,
-     "y": 36
+     "x": 52,
+     "y": 14
     }
    ],
    "sfx": [
