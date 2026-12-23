@@ -4,7 +4,9 @@ import { clamp, hash, lerp, smooth, smoother } from "./motion";
 import type { CamKey, Scene, V3 } from "./types";
 
 export type View = { pos: THREE.Vector3; look: THREE.Vector3; roll: number; blur: number; fov: number; focus?: number };
-export type Spot = { v: THREE.Vector3; h: number; arr: boolean; face: number };
+export type Spot = { v: THREE.Vector3; h: number; arr: boolean; face: number; adult?: boolean };
+/** a grown-up has a smaller head higher up: shots that are about the face go closer and look higher. [distance x, camera height, look height] */
+const ADULT: Record<string, [number, number, number]> = { extreme: [0.5, 0.91, 0.91], macro: [0.42, 0.92, 0.92], close: [0.56, 0.9, 0.86], medium: [0.72, 0.88, 0.74], shoulder: [0.8, 1.02, 0.86], front: [0.6, 0.89, 0.84], profile: [0.6, 0.89, 0.84], hero: [0.9, 0.4, 0.74], dutch: [0.75, 0.72, 0.76], selfie: [0.92, 0.93, 0.9] };
 type Shot = { d: number; h: number; y: number; blur: number; ang?: number; roll?: number; fov?: number; rel?: boolean };
 // distance, camera height and look height (both x subject height), lens blur, extra angle, roll, lens; rel = measured from where the subject faces
 export const SHOT: Record<string, Shot> = {
@@ -22,7 +24,8 @@ export class Camera {
   constructor(private s: Scene, private spot: (on: string | V3 | undefined, t: number) => Spot, private aspect: number) {}
   private view(k: CamKey, t: number, end: number): View {
     // a calm camera: it follows where the subject walks, not every hop
-    const c = SHOT[k.shot ?? "full"] ?? SHOT.full, sp = (x: number) => this.pair(k, x), now = sp(t), calm = new THREE.Vector3(), lag = ["track", "backtrack", "sidetrack", "walkpov"].includes(k.move ?? "") || k.shot === "selfie" ? 0.02 : 0.07; for (let i = 0; i < 5; i++) calm.add(sp(Math.max(k.at, t - i * lag)).v); calm.multiplyScalar(0.2);
+    let c = SHOT[k.shot ?? "full"] ?? SHOT.full; const sp = (x: number) => this.pair(k, x), now = sp(t), calm = new THREE.Vector3(), lag = ["track", "backtrack", "sidetrack", "walkpov"].includes(k.move ?? "") || k.shot === "selfie" ? 0.02 : 0.07; for (let i = 0; i < 5; i++) calm.add(sp(Math.max(k.at, t - i * lag)).v); calm.multiplyScalar(0.2);
+    const near = now.adult ? ADULT[k.shot ?? ""] : undefined; if (near) c = { ...c, d: c.d * near[0], h: near[1], y: near[2] };
     const H = sp(k.at).h, tall = Math.max(0.6, H / 1.7), u = clamp((t - k.at) / Math.max(0.4, end - k.at)), a = k.amount ?? 1, D2R = Math.PI / 180, wide = this.aspect > 1 ? 0.8 : this.aspect > 0.7 ? 0.92 : 1; let fov = k.lens ? 2 * Math.atan(12 / k.lens) / D2R : c.fov ?? 40, d = k.dist ?? c.d * tall * wide, ang = ((k.angle ?? 0) + (c.ang ?? 0)) * D2R + (c.rel ? now.face : 0), y = 0, sx = k.shift ?? 0, ty = k.lift ?? 0, tx = 0, roll = ((k.roll ?? 0) + (c.roll ?? 0)) * D2R; const jit = new THREE.Vector3(), mv = k.move ?? (k.shot === "selfie" ? "handheld" : "push"); let el: number | undefined, glance = 0;                       // nothing ever holds perfectly still
     switch (mv) {
       case "push": d *= 1 - 0.13 * a * u; break; case "pull": d *= 1 + 0.22 * a * smooth(u); break; case "orbit": ang += (u - 0.5) * 0.7 * a; break; case "rise": y += 1.2 * a * smooth(u) * tall; break; case "sink": y -= 0.8 * a * smooth(u) * tall; break; case "left": sx -= 0.8 * a * (u - 0.5); break; case "right": sx += 0.8 * a * (u - 0.5); break;

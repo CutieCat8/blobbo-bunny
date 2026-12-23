@@ -12,6 +12,7 @@ import { look } from "./looks";
 import { chunk } from "./props";
 import { Air } from "./weather";
 import type { SoftChar } from "./soft";
+import { Person } from "./person";
 import { NOINK } from "./vendor/ink";
 import { isSoft, milky, paintMat } from "./mat";
 import type { Fx, Prop, Scene, Timeline, V3 } from "./types";
@@ -52,7 +53,7 @@ export class Stage {
   private spot(on: string | V3 | undefined, t: number) {
     if (Array.isArray(on)) return { v: new THREE.Vector3(...on), h: 1.7, arr: true, face: 0 };
     const id = on ?? this.s.talk.find((k) => t >= k.a && t < k.b && this.chars.has(k.who))?.who ?? this.s.actors[0]?.id ?? this.s.props.find((p) => p.id)?.id, r = id ? this.pose(id, t) : null;
-    return r ? { v: new THREE.Vector3(r.p.x, r.p.y, r.p.z), h: r.h * Math.max(0.3, r.p.gone >= 0 ? 1 : r.p.scale), arr: false, face: (r.p.rot * Math.PI) / 180 } : { v: new THREE.Vector3(), h: 1.7, arr: false, face: 0 };
+    return r ? { v: new THREE.Vector3(r.p.x, r.p.y, r.p.z), h: r.h * Math.max(0.3, r.p.gone >= 0 ? 1 : r.p.scale), arr: false, face: (r.p.rot * Math.PI) / 180, adult: this.chars.get(id!) instanceof Person } : { v: new THREE.Vector3(), h: 1.7, arr: false, face: 0 };
   }
   private camera(t: number, cam: THREE.PerspectiveCamera) {
     const v = this.cam.at(t), hits = (this.s.baked?.hits ?? []).filter((h) => h.k > 0.35).map((h) => ({ t: h.t, k: Math.min(0.06, h.k * 0.03) })), j = this.cam.shake(t, this.tl.fps, hits);

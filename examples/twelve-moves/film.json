@@ -102,7 +102,8 @@
      "on": "a",
      "move": "arc180",
      "shot": "full",
-     "with": "b"
+     "with": "b",
+     "amount": 0.85
     }
    ],
    "show": [
@@ -482,7 +483,7 @@
      "on": "a",
      "shot": "close",
      "move": "push",
-     "amount": 2
+     "amount": 1.6
     }
    ],
    "show": [
@@ -552,7 +553,8 @@
      "on": "a",
      "move": "sidetrack",
      "shot": "full",
-     "with": "b"
+     "with": "b",
+     "angle": -24
     }
    ],
    "show": [
